@@ -503,7 +503,26 @@
             }
 
             // Map level and metric feature toggles into AD_ACCOUNT config block
-            $gadsToggles = ['campaigns', 'adgroups', 'ads', 'ad_account_metrics', 'campaign_metrics', 'adgroup_metrics', 'ad_metrics', 'search_term_metrics'];
+            $gadsToggles = [
+                'campaigns',
+                'adgroups',
+                'ads',
+                'asset_groups',
+                'ad_account_metrics',
+                'campaign_metrics',
+                'adgroup_metrics',
+                'ad_metrics',
+                'search_term_metrics',
+                'pmax_network_metrics',
+                'pmax_placement_metrics',
+                'hourly_metrics',
+                'conversion_action_metrics',
+                'geographic_metrics',
+                'geographic_include_region',
+                'geographic_include_city',
+                'pmax_search_insight',
+                'pmax_asset',
+            ];
             foreach ($gadsToggles as $toggleKey) {
                 if (isset($featureToggles[$toggleKey])) {
                     $chanCfg['AD_ACCOUNT'][$toggleKey] = (bool)$featureToggles[$toggleKey];

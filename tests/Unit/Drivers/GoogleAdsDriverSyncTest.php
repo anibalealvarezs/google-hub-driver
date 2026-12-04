@@ -15,6 +15,45 @@ class GoogleAdsDriverSyncTest extends TestCase
     public function testSyncProcessesChunksAndCallsDataProcessor(): void
     {
         $mockApi = $this->createMock(GoogleAdsApi::class);
+        $mockApi->method('getConversionActionMetrics')
+            ->willReturn([
+                'results' => [[
+                    'campaign' => ['id' => '700', 'advertisingChannelType' => 'PERFORMANCE_MAX'],
+                    'metrics' => ['conversions' => '3', 'conversionsValue' => '150'],
+                    'segments' => [
+                        'date' => '2026-11-01',
+                        'conversionActionName' => 'Lead Form',
+                        'conversionActionCategory' => 'SUBMIT_LEAD_FORM',
+                    ],
+                ]],
+            ]);
+
+        $mockApi->method('getGeographicMetrics')
+            ->willReturnCallback(function (
+                string $customerId,
+                string $startDate,
+                string $endDate,
+                array $metrics = [],
+                array $segments = [],
+                bool $includeRegion = false,
+                bool $includeCity = false
+            ): array {
+                $this->assertTrue($includeRegion);
+                $this->assertTrue($includeCity);
+                return [
+                    'results' => [[
+                        'campaign' => ['id' => '700'],
+                        'geographicView' => ['countryCriterionId' => '2840', 'locationType' => 'LOCATION_OF_PRESENCE'],
+                        'metrics' => ['costMicros' => '1500000', 'clicks' => '8'],
+                        'segments' => [
+                            'date' => '2026-11-01',
+                            'geoTargetRegion' => 'geoTargetConstants/21137',
+                            'geoTargetCity' => 'geoTargetConstants/1013962',
+                        ],
+                    ]],
+                ];
+            });
+
         $mockApi->method('getMetricsForLevel')
             ->willReturn([
                 'results' => [
@@ -80,6 +119,45 @@ class GoogleAdsDriverSyncTest extends TestCase
     {
         $mockApi = $this->createMock(GoogleAdsApi::class);
         $calls = [];
+
+        $mockApi->method('getConversionActionMetrics')
+            ->willReturn([
+                'results' => [[
+                    'campaign' => ['id' => '700', 'advertisingChannelType' => 'PERFORMANCE_MAX'],
+                    'metrics' => ['conversions' => '3', 'conversionsValue' => '150'],
+                    'segments' => [
+                        'date' => '2026-11-01',
+                        'conversionActionName' => 'Lead Form',
+                        'conversionActionCategory' => 'SUBMIT_LEAD_FORM',
+                    ],
+                ]],
+            ]);
+
+        $mockApi->method('getGeographicMetrics')
+            ->willReturnCallback(function (
+                string $customerId,
+                string $startDate,
+                string $endDate,
+                array $metrics = [],
+                array $segments = [],
+                bool $includeRegion = false,
+                bool $includeCity = false
+            ): array {
+                $this->assertTrue($includeRegion);
+                $this->assertTrue($includeCity);
+                return [
+                    'results' => [[
+                        'campaign' => ['id' => '700'],
+                        'geographicView' => ['countryCriterionId' => '2840', 'locationType' => 'LOCATION_OF_PRESENCE'],
+                        'metrics' => ['costMicros' => '1500000', 'clicks' => '8'],
+                        'segments' => [
+                            'date' => '2026-11-01',
+                            'geoTargetRegion' => 'geoTargetConstants/21137',
+                            'geoTargetCity' => 'geoTargetConstants/1013962',
+                        ],
+                    ]],
+                ];
+            });
 
         $mockApi->method('getMetricsForLevel')
             ->willReturnCallback(function (
@@ -202,6 +280,45 @@ class GoogleAdsDriverSyncTest extends TestCase
     {
         $mockApi = $this->createMock(GoogleAdsApi::class);
 
+        $mockApi->method('getConversionActionMetrics')
+            ->willReturn([
+                'results' => [[
+                    'campaign' => ['id' => '700', 'advertisingChannelType' => 'PERFORMANCE_MAX'],
+                    'metrics' => ['conversions' => '3', 'conversionsValue' => '150'],
+                    'segments' => [
+                        'date' => '2026-11-01',
+                        'conversionActionName' => 'Lead Form',
+                        'conversionActionCategory' => 'SUBMIT_LEAD_FORM',
+                    ],
+                ]],
+            ]);
+
+        $mockApi->method('getGeographicMetrics')
+            ->willReturnCallback(function (
+                string $customerId,
+                string $startDate,
+                string $endDate,
+                array $metrics = [],
+                array $segments = [],
+                bool $includeRegion = false,
+                bool $includeCity = false
+            ): array {
+                $this->assertTrue($includeRegion);
+                $this->assertTrue($includeCity);
+                return [
+                    'results' => [[
+                        'campaign' => ['id' => '700'],
+                        'geographicView' => ['countryCriterionId' => '2840', 'locationType' => 'LOCATION_OF_PRESENCE'],
+                        'metrics' => ['costMicros' => '1500000', 'clicks' => '8'],
+                        'segments' => [
+                            'date' => '2026-11-01',
+                            'geoTargetRegion' => 'geoTargetConstants/21137',
+                            'geoTargetCity' => 'geoTargetConstants/1013962',
+                        ],
+                    ]],
+                ];
+            });
+
         $mockApi->method('getMetricsForLevel')
             ->willReturnCallback(function (
                 string $customerId,
@@ -300,6 +417,67 @@ class GoogleAdsDriverSyncTest extends TestCase
     {
         $mockApi = $this->createMock(GoogleAdsApi::class);
 
+        $mockApi->method('getConversionActionMetrics')
+            ->willReturn([
+                'results' => [[
+                    'campaign' => ['id' => '700', 'advertisingChannelType' => 'PERFORMANCE_MAX'],
+                    'metrics' => ['conversions' => '3', 'conversionsValue' => '150'],
+                    'segments' => [
+                        'date' => '2026-11-01',
+                        'conversionActionName' => 'Lead Form',
+                        'conversionActionCategory' => 'SUBMIT_LEAD_FORM',
+                    ],
+                ]],
+            ]);
+
+        $mockApi->method('getGeographicMetrics')
+            ->willReturnCallback(function (
+                string $customerId,
+                string $startDate,
+                string $endDate,
+                array $metrics = [],
+                array $segments = [],
+                bool $includeRegion = false,
+                bool $includeCity = false
+            ): array {
+                $this->assertTrue($includeRegion);
+                $this->assertTrue($includeCity);
+                return [
+                    'results' => [[
+                        'campaign' => ['id' => '700'],
+                        'geographicView' => ['countryCriterionId' => '2840', 'locationType' => 'LOCATION_OF_PRESENCE'],
+                        'metrics' => ['costMicros' => '1500000', 'clicks' => '8'],
+                        'segments' => [
+                            'date' => '2026-11-01',
+                            'geoTargetRegion' => 'geoTargetConstants/21137',
+                            'geoTargetCity' => 'geoTargetConstants/1013962',
+                        ],
+                    ]],
+                ];
+            });
+
+        $mockApi->method('getCampaignSearchTermInsights')
+            ->willReturn([
+                'results' => [[
+                    'campaign' => ['id' => '700'],
+                    'campaignSearchTermInsight' => ['id' => '1', 'categoryLabel' => 'running shoes'],
+                    'metrics' => ['clicks' => '15', 'impressions' => '300', 'conversions' => '2', 'conversionsValue' => '90'],
+                    'segments' => ['date' => '2026-11-01'],
+                ]],
+            ]);
+
+        $mockApi->method('getAssetGroupAssetMetrics')
+            ->willReturn([
+                'results' => [[
+                    'campaign' => ['id' => '700'],
+                    'assetGroup' => ['id' => '901'],
+                    'assetGroupAsset' => ['fieldType' => 'HEADLINE', 'performanceLabel' => 'BEST'],
+                    'asset' => ['id' => '801', 'name' => 'Best Shoes', 'type' => 'TEXT'],
+                    'metrics' => ['impressions' => '450', 'clicks' => '20', 'conversions' => '1', 'conversionsValue' => '50'],
+                    'segments' => ['date' => '2026-11-01'],
+                ]],
+            ]);
+
         $mockApi->method('getMetricsForLevel')
             ->willReturnCallback(function (
                 string $customerId,
@@ -384,5 +562,42 @@ class GoogleAdsDriverSyncTest extends TestCase
         $this->assertArrayHasKey('base', $seenPasses);
         $this->assertSame(4, $seenPasses['pmax_search_insight'] ?? 0);
         $this->assertSame(4, $seenPasses['pmax_asset'] ?? 0);
+    }
+
+    public function testUpdateConfigurationPersistsBreakdownFeatureToggles(): void
+    {
+        $driver = new GoogleAdsDriver(null, new \Psr\Log\NullLogger());
+        $updated = $driver->updateConfiguration([
+            'enabled' => true,
+            'feature_toggles' => [
+                'campaigns' => true,
+                'adgroups' => true,
+                'ads' => true,
+                'asset_groups' => true,
+                'ad_metrics' => true,
+                'pmax_network_metrics' => true,
+                'pmax_placement_metrics' => true,
+                'conversion_action_metrics' => true,
+                'hourly_metrics' => true,
+                'geographic_metrics' => true,
+                'geographic_include_region' => true,
+                'geographic_include_city' => false,
+                'pmax_search_insight' => true,
+                'pmax_asset' => true,
+            ],
+            'assets' => ['ad_accounts' => []],
+        ], []);
+
+        $adAccountCfg = $updated['channels']['google_ads']['AD_ACCOUNT'] ?? [];
+        $this->assertTrue($adAccountCfg['asset_groups'] ?? false);
+        $this->assertTrue($adAccountCfg['pmax_network_metrics'] ?? false);
+        $this->assertTrue($adAccountCfg['pmax_placement_metrics'] ?? false);
+        $this->assertTrue($adAccountCfg['conversion_action_metrics'] ?? false);
+        $this->assertTrue($adAccountCfg['hourly_metrics'] ?? false);
+        $this->assertTrue($adAccountCfg['geographic_metrics'] ?? false);
+        $this->assertTrue($adAccountCfg['geographic_include_region'] ?? false);
+        $this->assertFalse($adAccountCfg['geographic_include_city'] ?? true);
+        $this->assertTrue($adAccountCfg['pmax_search_insight'] ?? false);
+        $this->assertTrue($adAccountCfg['pmax_asset'] ?? false);
     }
 }
