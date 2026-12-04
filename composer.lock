@@ -128,13 +128,13 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/anibalealvarezs/google-api.git",
-                "reference": "3a4f141cb7b7e1455fd1b5cec6084a15baf3c6ab"
+                "reference": "ddc5906b2afecc51a0d3e71cef456c02226693da"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://satis.anibalalvarez.com/dist/anibalealvarezs/google-api/anibalealvarezs-google-api-3a4f141cb7b7e1455fd1b5cec6084a15baf3c6ab-zip-db7cfa.zip",
-                "reference": "3a4f141cb7b7e1455fd1b5cec6084a15baf3c6ab",
-                "shasum": "7f2a958dd2ac44b26f19cbd79e8098722611af76"
+                "url": "https://satis.anibalalvarez.com/dist/anibalealvarezs/google-api/anibalealvarezs-google-api-ddc5906b2afecc51a0d3e71cef456c02226693da-zip-5ddd72.zip",
+                "reference": "ddc5906b2afecc51a0d3e71cef456c02226693da",
+                "shasum": "12e5330719782ec2771c5056380bfa330b2e4c2d"
             },
             "require": {
                 "anibalealvarezs/api-client-skeleton": "^1.0.0",
@@ -192,7 +192,7 @@
                 "issues": "https://github.com/anibalealvarezs/google-api/issues",
                 "source": "https://github.com/anibalealvarezs/google-api/tree/v1.1.3"
             },
-            "time": "2026-12-04T01:12:50+00:00"
+            "time": "2026-12-04T02:46:49+00:00"
         },
         {
             "name": "anibalealvarezs/oauth-v1",
