@@ -75,4 +75,314 @@ class GoogleAdsDriverSyncTest extends TestCase
         $this->assertEquals(4, $body['data']['metrics']); // spend, impressions, clicks, conversions
         $this->assertNotNull($processedCollection);
     }
+
+    public function testSyncExecutesPhase1BreakdownPassesTaggedWithReportPass(): void
+    {
+        $mockApi = $this->createMock(GoogleAdsApi::class);
+        $calls = [];
+
+        $mockApi->method('getMetricsForLevel')
+            ->willReturnCallback(function (
+                string $customerId,
+                string $level,
+                string $startDate,
+                string $endDate,
+                array $metrics,
+                array $segments = [],
+                string $where = ''
+            ) use (&$calls): array {
+                $calls[] = compact('level', 'segments', 'where');
+
+                if (in_array('segments.ad_network_type', $segments, true)) {
+                    return [
+                        'results' => [[
+                            'campaign' => ['id' => '700', 'advertisingChannelType' => 'PERFORMANCE_MAX'],
+                            'metrics' => ['costMicros' => '1000000', 'impressions' => '100', 'clicks' => '5', 'conversions' => '1'],
+                            'segments' => ['date' => '2026-11-01', 'device' => 'DESKTOP', 'adNetworkType' => 'SEARCH'],
+                        ]],
+                    ];
+                }
+
+                if (in_array('segments.hour', $segments, true)) {
+                    return [
+                        'results' => [[
+                            'campaign' => ['id' => '700', 'advertisingChannelType' => 'PERFORMANCE_MAX'],
+                            'metrics' => ['costMicros' => '1000000', 'impressions' => '100', 'clicks' => '5', 'conversions' => '1'],
+                            'segments' => ['date' => '2026-11-01', 'hour' => 14],
+                        ]],
+                    ];
+                }
+
+                if ($level === 'pmax_placement') {
+                    return [
+                        'results' => [[
+                            'campaign' => ['id' => '700', 'name' => 'PMax'],
+                            'performanceMaxPlacementView' => [
+                                'displayName' => 'YouTube',
+                                'placement' => 'youtube.com',
+                                'placementType' => 'YOUTUBE_VIDEO',
+                            ],
+                            'metrics' => ['impressions' => '80'],
+                            'segments' => ['date' => '2026-11-01'],
+                        ]],
+                    ];
+                }
+
+                return [
+                    'results' => [[
+                        'campaign' => ['id' => '700', 'advertisingChannelType' => 'PERFORMANCE_MAX'],
+                        'metrics' => ['costMicros' => '1000000', 'impressions' => '100', 'clicks' => '5', 'conversions' => '1'],
+                        'segments' => ['date' => '2026-11-01', 'device' => 'DESKTOP'],
+                    ]],
+                ];
+            });
+
+        if (method_exists(GoogleAdsApi::class, 'getPerformanceMaxPlacements')) {
+            $mockApi->method('getPerformanceMaxPlacements')
+                ->willReturn([
+                    'results' => [[
+                        'campaign' => ['id' => '700', 'name' => 'PMax'],
+                        'performanceMaxPlacementView' => [
+                            'displayName' => 'YouTube',
+                            'placement' => 'youtube.com',
+                            'placementType' => 'YOUTUBE_VIDEO',
+                        ],
+                        'metrics' => ['impressions' => '80'],
+                        'segments' => ['date' => '2026-11-01'],
+                    ]],
+                ]);
+        }
+
+        $mockAuth = $this->createMock(AuthProviderInterface::class);
+        $mockAuth->method('hasCredentials')->willReturn(true);
+
+        $driver = new GoogleAdsDriver(null, new \Psr\Log\NullLogger());
+        $driver->setAuthProvider($mockAuth);
+        $driver->setApi($mockApi);
+
+        $seenPasses = [];
+        $driver->setDataProcessor(function ($collection) use (&$seenPasses) {
+            foreach ($collection as $entity) {
+                $pass = 'base';
+                foreach ($entity->dimensions ?? [] as $d) {
+                    if (($d['dimensionKey'] ?? null) === 'report_pass') {
+                        $pass = $d['dimensionValue'];
+                    }
+                }
+                $seenPasses[$pass] = ($seenPasses[$pass] ?? 0) + 1;
+            }
+
+            return ['metrics' => $collection->count(), 'rows' => 1, 'duplicates' => 0];
+        });
+
+        $response = $driver->sync(
+            startDate: new DateTime('2026-11-01'),
+            endDate: new DateTime('2026-11-01'),
+            config: [
+                'ad_accounts' => [['id' => '8266857248', 'enabled' => true]],
+                'cache_chunk_size' => '1 week',
+                'AD_ACCOUNT' => [
+                    'campaign_metrics' => true,
+                    'pmax_network_metrics' => true,
+                    'pmax_placement_metrics' => true,
+                    'hourly_metrics' => true,
+                ],
+            ]
+        );
+
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertArrayHasKey('base', $seenPasses);
+        $this->assertArrayHasKey('pmax_network', $seenPasses);
+        $this->assertArrayHasKey('pmax_placement', $seenPasses);
+        $this->assertArrayHasKey('hourly', $seenPasses);
+        $this->assertSame(1, $seenPasses['pmax_placement']); // impressions only
+    }
+
+    public function testSyncExecutesPhase2ConversionActionAndGeographicPasses(): void
+    {
+        $mockApi = $this->createMock(GoogleAdsApi::class);
+
+        $mockApi->method('getMetricsForLevel')
+            ->willReturnCallback(function (
+                string $customerId,
+                string $level,
+                string $startDate,
+                string $endDate,
+                array $metrics,
+                array $segments = [],
+                string $where = ''
+            ): array {
+                if (in_array('segments.conversion_action_name', $segments, true)) {
+                    return [
+                        'results' => [[
+                            'campaign' => ['id' => '700', 'advertisingChannelType' => 'PERFORMANCE_MAX'],
+                            'metrics' => ['conversions' => '3', 'conversionsValue' => '150'],
+                            'segments' => [
+                                'date' => '2026-11-01',
+                                'conversionActionName' => 'Lead Form',
+                                'conversionActionCategory' => 'SUBMIT_LEAD_FORM',
+                            ],
+                        ]],
+                    ];
+                }
+
+                if ($level === 'geographic') {
+                    $this->assertContains('segments.geo_target_region', $segments);
+                    $this->assertContains('segments.geo_target_city', $segments);
+                    return [
+                        'results' => [[
+                            'campaign' => ['id' => '700'],
+                            'geographicView' => ['countryCriterionId' => '2840', 'locationType' => 'LOCATION_OF_PRESENCE'],
+                            'metrics' => ['costMicros' => '1500000', 'clicks' => '8'],
+                            'segments' => [
+                                'date' => '2026-11-01',
+                                'geoTargetRegion' => 'geoTargetConstants/21137',
+                                'geoTargetCity' => 'geoTargetConstants/1013962',
+                            ],
+                        ]],
+                    ];
+                }
+
+                return [
+                    'results' => [[
+                        'campaign' => ['id' => '700', 'advertisingChannelType' => 'PERFORMANCE_MAX'],
+                        'metrics' => ['costMicros' => '1500000', 'clicks' => '8', 'conversions' => '3'],
+                        'segments' => ['date' => '2026-11-01', 'device' => 'DESKTOP'],
+                    ]],
+                ];
+            });
+
+        $mockAuth = $this->createMock(AuthProviderInterface::class);
+        $mockAuth->method('hasCredentials')->willReturn(true);
+
+        $driver = new GoogleAdsDriver(null, new \Psr\Log\NullLogger());
+        $driver->setAuthProvider($mockAuth);
+        $driver->setApi($mockApi);
+
+        $seenPasses = [];
+        $driver->setDataProcessor(function ($collection) use (&$seenPasses) {
+            foreach ($collection as $entity) {
+                $pass = 'base';
+                foreach ($entity->dimensions ?? [] as $d) {
+                    if (($d['dimensionKey'] ?? null) === 'report_pass') {
+                        $pass = $d['dimensionValue'];
+                    }
+                }
+                $seenPasses[$pass] = ($seenPasses[$pass] ?? 0) + 1;
+            }
+            return ['metrics' => $collection->count(), 'rows' => 1, 'duplicates' => 0];
+        });
+
+        $response = $driver->sync(
+            startDate: new DateTime('2026-11-01'),
+            endDate: new DateTime('2026-11-01'),
+            config: [
+                'ad_accounts' => [['id' => '8266857248', 'enabled' => true]],
+                'cache_chunk_size' => '1 week',
+                'AD_ACCOUNT' => [
+                    'campaign_metrics' => true,
+                    'conversion_action_metrics' => true,
+                    'geographic_metrics' => true,
+                    'geographic_include_region' => true,
+                    'geographic_include_city' => true,
+                ],
+            ]
+        );
+
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertArrayHasKey('base', $seenPasses);
+        $this->assertArrayHasKey('conversion_action', $seenPasses);
+        $this->assertArrayHasKey('geographic', $seenPasses);
+        $this->assertSame(2, $seenPasses['conversion_action']); // conversions + conversion_value only
+    }
+
+    public function testSyncExecutesPhase3SearchInsightAndPmaxAssetPassesWithDateScopedMetrics(): void
+    {
+        $mockApi = $this->createMock(GoogleAdsApi::class);
+
+        $mockApi->method('getMetricsForLevel')
+            ->willReturnCallback(function (
+                string $customerId,
+                string $level,
+                string $startDate,
+                string $endDate,
+                array $metrics,
+                array $segments = [],
+                string $where = ''
+            ): array {
+                if ($level === 'pmax_search_insight') {
+                    return [
+                        'results' => [[
+                            'campaign' => ['id' => '700'],
+                            'campaignSearchTermInsight' => ['id' => '1', 'categoryLabel' => 'running shoes'],
+                            'metrics' => ['clicks' => '15', 'impressions' => '300', 'conversions' => '2', 'conversionsValue' => '90'],
+                            'segments' => ['date' => '2026-11-01'],
+                        ]],
+                    ];
+                }
+
+                if ($level === 'pmax_asset') {
+                    $this->assertContains('segments.date', $segments);
+                    $this->assertContains('metrics.impressions', $metrics);
+                    return [
+                        'results' => [[
+                            'campaign' => ['id' => '700'],
+                            'assetGroup' => ['id' => '901'],
+                            'assetGroupAsset' => ['fieldType' => 'HEADLINE', 'performanceLabel' => 'BEST'],
+                            'asset' => ['id' => '801', 'name' => 'Best Shoes', 'type' => 'TEXT'],
+                            'metrics' => ['impressions' => '450', 'clicks' => '20', 'conversions' => '1', 'conversionsValue' => '50'],
+                            'segments' => ['date' => '2026-11-01'],
+                        ]],
+                    ];
+                }
+
+                return [
+                    'results' => [[
+                        'campaign' => ['id' => '700', 'advertisingChannelType' => 'PERFORMANCE_MAX'],
+                        'metrics' => ['costMicros' => '1000000', 'clicks' => '20', 'impressions' => '500', 'conversions' => '2'],
+                        'segments' => ['date' => '2026-11-01', 'device' => 'DESKTOP'],
+                    ]],
+                ];
+            });
+
+        $mockAuth = $this->createMock(AuthProviderInterface::class);
+        $mockAuth->method('hasCredentials')->willReturn(true);
+
+        $driver = new GoogleAdsDriver(null, new \Psr\Log\NullLogger());
+        $driver->setAuthProvider($mockAuth);
+        $driver->setApi($mockApi);
+
+        $seenPasses = [];
+        $driver->setDataProcessor(function ($collection) use (&$seenPasses) {
+            foreach ($collection as $entity) {
+                $pass = 'base';
+                foreach ($entity->dimensions ?? [] as $d) {
+                    if (($d['dimensionKey'] ?? null) === 'report_pass') {
+                        $pass = $d['dimensionValue'];
+                    }
+                }
+                $seenPasses[$pass] = ($seenPasses[$pass] ?? 0) + 1;
+            }
+            return ['metrics' => $collection->count(), 'rows' => 1, 'duplicates' => 0];
+        });
+
+        $response = $driver->sync(
+            startDate: new DateTime('2026-11-01'),
+            endDate: new DateTime('2026-11-01'),
+            config: [
+                'ad_accounts' => [['id' => '8266857248', 'enabled' => true]],
+                'cache_chunk_size' => '1 week',
+                'AD_ACCOUNT' => [
+                    'campaign_metrics' => true,
+                    'pmax_search_insight' => true,
+                    'pmax_asset' => true,
+                ],
+            ]
+        );
+
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertArrayHasKey('base', $seenPasses);
+        $this->assertSame(4, $seenPasses['pmax_search_insight'] ?? 0);
+        $this->assertSame(4, $seenPasses['pmax_asset'] ?? 0);
+    }
 }

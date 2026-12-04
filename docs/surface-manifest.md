@@ -67,3 +67,27 @@ additional_recipes selections and backfill only new scopes as needed. Existing b
 historical metric identities still require an audited reconciliation or selective
 wipe/resync; these new definitions cannot repair them. Offline tests do not substitute
 for source parity, production quota or PostgreSQL volume acceptance.
+
+## Google Ads PMax & Breakdowns Expansion (2026-12-03)
+
+Google Ads now supports 7 isolated breakdown passes tagged with `report_pass` in their
+dimension set, ensuring distinct `dimension_sets.hash` and `metric_configs.config_signature`
+identities and zero double counting against base totals:
+
+| Breakdown pass | Config toggle (default) | GAQL resource | Metrics / notes |
+|---|---|---|---|
+| `pmax_network` | `pmax_network_metrics` (`true`) | `campaign` + `segments.ad_network_type` | Base metrics + `device` + `campaignType` |
+| `pmax_placement` | `pmax_placement_metrics` (`true`) | `performance_max_placement_view` | `impressions` only (`ADS-06`, `ADS-09`) |
+| `hourly` | `hourly_metrics` (`false`, opt-in) | `campaign` + `segments.hour` (`0..23`) | Base metrics, integer hour `0..23` |
+| `conversion_action` | `conversion_action_metrics` (`true`) | `campaign` + `segments.conversion_action_*` | `conversions`, `conversion_value` only (`ADS-05`) |
+| `geographic` | `geographic_metrics` (`false`, opt-in) | `geographic_view` + `geo_target_constant` | Country guaranteed; `state`/`city` opt-in via `geographic_include_region` / `geographic_include_city` (`ADS-10`) |
+| `pmax_search_insight` | `pmax_search_insight` (`false`, opt-in) | `campaign_search_term_insight` | `clicks`, `impressions`, `conversions`, `conversion_value` (no `spend`, `ADS-07`) |
+| `pmax_asset` | `pmax_asset` (`false`, opt-in) | `asset_group_asset` | Entity sync once per account (`asset_group:{id}`); daily metrics via `getAssetGroupAssetMetrics()`. Persisted/groupable dimensions: `dimensions.asset_field_type`, `dimensions.asset_performance_label`, `channeledAdGroup` (exposed as `adGroup` in HTTP/MCP `groupBy`) |
+
+Additional base metrics: `phone_calls`, `phone_impressions` (additive `SUM`), and
+`search_impression_share`, `search_budget_lost_impression_share`, `search_rank_lost_impression_share`
+(non-additive `provider_grain_only`, `ADS-08`).
+
+Rollout order: `anibalealvarezs/google-api` → `anibalealvarezs/google-hub-driver` → `apis-hub` → `apis-hub-facade`.
+Historical backfill for new Google Ads passes does not require `--wipe-metrics`, but must be
+validated live on Google Ads API v26 before scaling opt-in high-cardinality passes.

@@ -117,4 +117,96 @@ class GoogleAdsEntityConvert
 
         return $collection;
     }
+
+    /**
+     * Convert Google Ads PMax asset_group rows into UniversalEntity collection.
+     * Uses explicit platformId namespace "asset_group:{id}" and type "ASSET_GROUP"
+     * to prevent collisions with numeric ad_group IDs in channeled_ad_groups.
+     *
+     * @param array $assetGroupResults
+     * @param string $customerId
+     * @return ArrayCollection<int, UniversalEntity>
+     */
+    public static function assetGroups(array $assetGroupResults, string $customerId): ArrayCollection
+    {
+        $collection = new ArrayCollection();
+
+        foreach ($assetGroupResults as $row) {
+            $ag = $row['assetGroup'] ?? $row['asset_group'] ?? $row;
+            $camp = $row['campaign'] ?? [];
+            if (empty($ag['id'])) {
+                continue;
+            }
+
+            $rawId = (string)$ag['id'];
+            $entity = new UniversalEntity($ag);
+            $entity->channel = 'google_ads';
+            $entity->category = 'ad_group';
+            $entity->type = 'ASSET_GROUP';
+            $entity->platformId = 'asset_group:' . $rawId;
+            $entity->name = $ag['name'] ?? ('Asset Group ' . $rawId);
+            $entity->status = $ag['status'] ?? 'ENABLED';
+            $entity->channeledAccountId = $customerId;
+            $entity->channeledCampaignId = (string)($camp['id'] ?? '');
+            $entity->data = array_merge($ag, ['asset_group_raw_id' => $rawId, 'is_asset_group' => true]);
+
+            $collection->add($entity);
+        }
+
+        return $collection;
+    }
+
+    /**
+     * Convert Google Ads PMax asset_group_asset rows into creative/ad entity links.
+     * Uses explicit platformId namespace "asset_group_asset:{assetGroupId}:{assetId}:{fieldType}"
+     * and links to parent "asset_group:{assetGroupId}" so relationships persist once per syncEntities().
+     *
+     * @param array $assetGroupAssetResults
+     * @param string $customerId
+     * @return ArrayCollection<int, UniversalEntity>
+     */
+    public static function assetGroupAssets(array $assetGroupAssetResults, string $customerId): ArrayCollection
+    {
+        $collection = new ArrayCollection();
+
+        foreach ($assetGroupAssetResults as $row) {
+            $ag = $row['assetGroup'] ?? $row['asset_group'] ?? [];
+            $aga = $row['assetGroupAsset'] ?? $row['asset_group_asset'] ?? [];
+            $asset = $row['asset'] ?? [];
+            $camp = $row['campaign'] ?? [];
+
+            $agId = (string)($ag['id'] ?? '');
+            $assetId = (string)($asset['id'] ?? '');
+            if ($agId === '' || $assetId === '') {
+                continue;
+            }
+
+            $fieldType = strtoupper((string)($aga['fieldType'] ?? $aga['field_type'] ?? 'UNKNOWN'));
+            $perfLabel = strtoupper((string)($aga['performanceLabel'] ?? $aga['performance_label'] ?? 'UNKNOWN'));
+
+            $entity = new UniversalEntity($row);
+            $entity->channel = 'google_ads';
+            $entity->category = 'ad';
+            $entity->type = $fieldType;
+            $entity->platformId = "asset_group_asset:{$agId}:{$assetId}:{$fieldType}";
+            $entity->name = (string)($asset['name'] ?? ("Asset {$assetId} ({$fieldType})"));
+            $entity->status = (string)($aga['status'] ?? 'ENABLED');
+            $entity->channeledAccountId = $customerId;
+            $entity->channeledCampaignId = (string)($camp['id'] ?? '');
+            $entity->channeledAdGroupId = 'asset_group:' . $agId;
+            $entity->data = [
+                'asset_group_id'    => $agId,
+                'asset_id'          => $assetId,
+                'asset_name'        => $asset['name'] ?? null,
+                'asset_type'        => $asset['type'] ?? null,
+                'field_type'        => $fieldType,
+                'performance_label' => $perfLabel,
+                'is_pmax_asset'     => true,
+            ];
+
+            $collection->add($entity);
+        }
+
+        return $collection;
+    }
 }

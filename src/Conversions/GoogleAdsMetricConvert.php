@@ -278,6 +278,432 @@
         }
 
         /**
+         * Converts Google Ads PMax Network breakdown rows (segments.ad_network_type) into metrics.
+         * Tagged with report_pass='pmax_network' to isolate from base campaign totals.
+         */
+        public static function pmaxNetworkMetrics(
+            array              $rows,
+            ?LoggerInterface   $logger = null,
+            object|string|null $channeledAccount = null,
+            object|string|null $campaign = null,
+            object|string|null $channeledCampaign = null,
+            object|string|null $period = 'daily',
+            array              $metricsToProcess = [],
+            ?string            $customFields = null,
+            object|string|null $account = null,
+            ?string            $currency = null,
+        ): ArrayCollection
+        {
+            $defaultMetrics = ['spend', 'impressions', 'clicks', 'conversions', 'conversion_value'];
+            $metricsList = !empty($metricsToProcess) ? $metricsToProcess : ($customFields ? explode(',', $customFields) : $defaultMetrics);
+
+            $channeledAccountId = is_object($channeledAccount) ? (method_exists($channeledAccount, 'getId') ? $channeledAccount->getId() : (string)$channeledAccount) : (string)$channeledAccount;
+            $channeledCampaignId = is_object($channeledCampaign) ? (method_exists($channeledCampaign, 'getPlatformId') ? $channeledCampaign->getPlatformId() : (string)$channeledCampaign) : (string)$channeledCampaign;
+            $periodValue = is_object($period) && isset($period->value) ? $period->value : (string)$period;
+
+            $rows = self::tagReportPass(self::preprocessRows($rows), 'pmax_network');
+
+            return UniversalMetricConverter::convert($rows, [
+                'channel'              => 'google_ads',
+                'period'               => $periodValue,
+                'platform_id_field'    => 'campaign.id',
+                'date_field'           => 'segments.date',
+                'metrics'              => array_combine($metricsList, $metricsList),
+                'dimensions'           => ['report_pass', 'segments.device', 'campaign.advertising_channel_type', 'ad_network_type'],
+                'metadata_fields'      => self::METADATA_FIELDS,
+                'context'              => UniversalMetricConverter::getUniversalContext([
+                    'account'            => $account,
+                    'channeledAccount'   => $channeledAccount,
+                    'channeledAccountId' => $channeledAccountId,
+                    'campaign'           => $campaign,
+                    'channeledCampaign'  => $channeledCampaign,
+                    'level'              => 'campaign',
+                    'currency'           => $currency,
+                    'sourceCurrency'     => $currency,
+                ]),
+                'row_key_fields'       => [
+                    'campaign.id' => ['campaign', 'channeledCampaign'],
+                ],
+                'row_entity_fields'    => [
+                    'campaign.id' => 'channeledCampaign',
+                ],
+                'fallback_platform_id' => $channeledCampaignId
+            ], $logger);
+        }
+
+        /**
+         * Converts Google Ads performance_max_placement_view rows into metrics.
+         * Only ingests impressions (GAQL restriction ADS-06/ADS-09).
+         * Tagged with report_pass='pmax_placement' to isolate from base campaign totals.
+         */
+        public static function pmaxPlacementMetrics(
+            array              $rows,
+            ?LoggerInterface   $logger = null,
+            object|string|null $channeledAccount = null,
+            object|string|null $campaign = null,
+            object|string|null $channeledCampaign = null,
+            object|string|null $period = 'daily',
+            object|string|null $account = null,
+            ?string            $currency = null,
+        ): ArrayCollection
+        {
+            $channeledAccountId = is_object($channeledAccount) ? (method_exists($channeledAccount, 'getId') ? $channeledAccount->getId() : (string)$channeledAccount) : (string)$channeledAccount;
+            $channeledCampaignId = is_object($channeledCampaign) ? (method_exists($channeledCampaign, 'getPlatformId') ? $channeledCampaign->getPlatformId() : (string)$channeledCampaign) : (string)$channeledCampaign;
+            $periodValue = is_object($period) && isset($period->value) ? $period->value : (string)$period;
+
+            $rows = self::tagReportPass(self::preprocessRows($rows), 'pmax_placement');
+
+            return UniversalMetricConverter::convert($rows, [
+                'channel'              => 'google_ads',
+                'period'               => $periodValue,
+                'platform_id_field'    => 'campaign.id',
+                'date_field'           => 'segments.date',
+                'metrics'              => ['impressions' => 'impressions'],
+                'dimensions'           => ['report_pass', 'placement', 'placement_type', 'placement_display_name'],
+                'metadata_fields'      => ['placement_target_url'],
+                'context'              => UniversalMetricConverter::getUniversalContext([
+                    'account'            => $account,
+                    'channeledAccount'   => $channeledAccount,
+                    'channeledAccountId' => $channeledAccountId,
+                    'campaign'           => $campaign,
+                    'channeledCampaign'  => $channeledCampaign,
+                    'level'              => 'campaign',
+                    'currency'           => $currency,
+                    'sourceCurrency'     => $currency,
+                ]),
+                'row_key_fields'       => [
+                    'campaign.id' => ['campaign', 'channeledCampaign'],
+                ],
+                'row_entity_fields'    => [
+                    'campaign.id' => 'channeledCampaign',
+                ],
+                'fallback_platform_id' => $channeledCampaignId
+            ], $logger);
+        }
+
+        /**
+         * Converts Google Ads hourly campaign rows (segments.hour) into metrics.
+         * Tagged with report_pass='hourly' to isolate from base daily totals.
+         */
+        public static function hourlyMetrics(
+            array              $rows,
+            ?LoggerInterface   $logger = null,
+            object|string|null $channeledAccount = null,
+            object|string|null $campaign = null,
+            object|string|null $channeledCampaign = null,
+            object|string|null $period = 'daily',
+            array              $metricsToProcess = [],
+            ?string            $customFields = null,
+            object|string|null $account = null,
+            ?string            $currency = null,
+        ): ArrayCollection
+        {
+            $defaultMetrics = ['spend', 'impressions', 'clicks', 'conversions', 'conversion_value'];
+            $metricsList = !empty($metricsToProcess) ? $metricsToProcess : ($customFields ? explode(',', $customFields) : $defaultMetrics);
+
+            $channeledAccountId = is_object($channeledAccount) ? (method_exists($channeledAccount, 'getId') ? $channeledAccount->getId() : (string)$channeledAccount) : (string)$channeledAccount;
+            $channeledCampaignId = is_object($channeledCampaign) ? (method_exists($channeledCampaign, 'getPlatformId') ? $channeledCampaign->getPlatformId() : (string)$channeledCampaign) : (string)$channeledCampaign;
+            $periodValue = is_object($period) && isset($period->value) ? $period->value : (string)$period;
+
+            $rows = self::tagReportPass(self::preprocessRows($rows), 'hourly');
+
+            return UniversalMetricConverter::convert($rows, [
+                'channel'              => 'google_ads',
+                'period'               => $periodValue,
+                'platform_id_field'    => 'campaign.id',
+                'date_field'           => 'segments.date',
+                'metrics'              => array_combine($metricsList, $metricsList),
+                'dimensions'           => ['report_pass', 'hour', 'campaign.advertising_channel_type'],
+                'metadata_fields'      => self::METADATA_FIELDS,
+                'context'              => UniversalMetricConverter::getUniversalContext([
+                    'account'            => $account,
+                    'channeledAccount'   => $channeledAccount,
+                    'channeledAccountId' => $channeledAccountId,
+                    'campaign'           => $campaign,
+                    'channeledCampaign'  => $channeledCampaign,
+                    'level'              => 'campaign',
+                    'currency'           => $currency,
+                    'sourceCurrency'     => $currency,
+                ]),
+                'row_key_fields'       => [
+                    'campaign.id' => ['campaign', 'channeledCampaign'],
+                ],
+                'row_entity_fields'    => [
+                    'campaign.id' => 'channeledCampaign',
+                ],
+                'fallback_platform_id' => $channeledCampaignId
+            ], $logger);
+        }
+
+        /**
+         * Converts Google Ads conversion action rows (segments.conversion_action_name/category).
+         * Tagged with report_pass='conversion_action' to isolate from base campaign totals.
+         */
+        public static function conversionActionMetrics(
+            array              $rows,
+            ?LoggerInterface   $logger = null,
+            object|string|null $channeledAccount = null,
+            object|string|null $campaign = null,
+            object|string|null $channeledCampaign = null,
+            object|string|null $period = 'daily',
+            array              $metricsToProcess = [],
+            ?string            $customFields = null,
+            object|string|null $account = null,
+            ?string            $currency = null,
+        ): ArrayCollection
+        {
+            $defaultMetrics = ['conversions', 'conversion_value'];
+            $metricsList = !empty($metricsToProcess) ? $metricsToProcess : ($customFields ? explode(',', $customFields) : $defaultMetrics);
+
+            $channeledAccountId = is_object($channeledAccount) ? (method_exists($channeledAccount, 'getId') ? $channeledAccount->getId() : (string)$channeledAccount) : (string)$channeledAccount;
+            $channeledCampaignId = is_object($channeledCampaign) ? (method_exists($channeledCampaign, 'getPlatformId') ? $channeledCampaign->getPlatformId() : (string)$channeledCampaign) : (string)$channeledCampaign;
+            $periodValue = is_object($period) && isset($period->value) ? $period->value : (string)$period;
+
+            $rows = self::tagReportPass(self::preprocessRows($rows), 'conversion_action');
+
+            return UniversalMetricConverter::convert($rows, [
+                'channel'              => 'google_ads',
+                'period'               => $periodValue,
+                'platform_id_field'    => 'campaign.id',
+                'date_field'           => 'segments.date',
+                'metrics'              => array_combine($metricsList, $metricsList),
+                'dimensions'           => ['report_pass', 'conversion_action_name', 'conversion_action_category', 'campaign.advertising_channel_type'],
+                'metadata_fields'      => self::METADATA_FIELDS,
+                'context'              => UniversalMetricConverter::getUniversalContext([
+                    'account'            => $account,
+                    'channeledAccount'   => $channeledAccount,
+                    'channeledAccountId' => $channeledAccountId,
+                    'campaign'           => $campaign,
+                    'channeledCampaign'  => $channeledCampaign,
+                    'level'              => 'campaign',
+                    'currency'           => $currency,
+                    'sourceCurrency'     => $currency,
+                ]),
+                'row_key_fields'       => [
+                    'campaign.id' => ['campaign', 'channeledCampaign'],
+                ],
+                'row_entity_fields'    => [
+                    'campaign.id' => 'channeledCampaign',
+                ],
+                'fallback_platform_id' => $channeledCampaignId
+            ], $logger);
+        }
+
+        /**
+         * Converts Google Ads geographic_view rows into metrics.
+         * Tagged with report_pass='geographic' and preserves geo_location_type
+         * (LOCATION_OF_PRESENCE / AREA_OF_INTEREST) plus explicit source IDs when unresolved.
+         *
+         * @param array<string, array<string, string>> $geoTargetMap
+         */
+        public static function geographicMetrics(
+            array              $rows,
+            ?LoggerInterface   $logger = null,
+            object|string|null $channeledAccount = null,
+            object|string|null $campaign = null,
+            object|string|null $channeledCampaign = null,
+            object|string|null $period = 'daily',
+            array              $metricsToProcess = [],
+            ?string            $customFields = null,
+            object|string|null $account = null,
+            ?string            $currency = null,
+            array              $geoTargetMap = [],
+        ): ArrayCollection
+        {
+            $defaultMetrics = ['spend', 'impressions', 'clicks', 'conversions', 'conversion_value'];
+            $metricsList = !empty($metricsToProcess) ? $metricsToProcess : ($customFields ? explode(',', $customFields) : $defaultMetrics);
+
+            $channeledAccountId = is_object($channeledAccount) ? (method_exists($channeledAccount, 'getId') ? $channeledAccount->getId() : (string)$channeledAccount) : (string)$channeledAccount;
+            $channeledCampaignId = is_object($channeledCampaign) ? (method_exists($channeledCampaign, 'getPlatformId') ? $channeledCampaign->getPlatformId() : (string)$channeledCampaign) : (string)$channeledCampaign;
+            $periodValue = is_object($period) && isset($period->value) ? $period->value : (string)$period;
+
+            $processed = self::tagReportPass(self::preprocessRows($rows), 'geographic');
+            $enriched = array_map(static function (array $row) use ($geoTargetMap): array {
+                $countryCrit = (string)($row['geo_country_criterion_id'] ?? '');
+                if ($countryCrit !== '') {
+                    $resolved = $geoTargetMap[$countryCrit]
+                        ?? $geoTargetMap["geoTargetConstants/{$countryCrit}"]
+                        ?? null;
+                    if (is_array($resolved) && !empty($resolved['country_code'])) {
+                        $row['country_code'] = strtoupper((string)$resolved['country_code']);
+                    } else {
+                        $row['geo_unresolved_country'] = "geoTargetConstants/{$countryCrit}";
+                    }
+                }
+
+                $regionRef = (string)($row['geo_region_resource'] ?? '');
+                if ($regionRef !== '') {
+                    $resolvedRegion = $geoTargetMap[$regionRef] ?? null;
+                    if (is_array($resolvedRegion) && !empty($resolvedRegion['name'])) {
+                        $row['state'] = (string)$resolvedRegion['name'];
+                    } else {
+                        $row['geo_unresolved_region'] = $regionRef;
+                    }
+                }
+
+                $cityRef = (string)($row['geo_city_resource'] ?? '');
+                if ($cityRef !== '') {
+                    $resolvedCity = $geoTargetMap[$cityRef] ?? null;
+                    if (is_array($resolvedCity) && !empty($resolvedCity['name'])) {
+                        $row['city'] = (string)$resolvedCity['name'];
+                    } else {
+                        $row['geo_unresolved_city'] = $cityRef;
+                    }
+                }
+
+                return $row;
+            }, $processed);
+
+            return UniversalMetricConverter::convert($enriched, [
+                'channel'              => 'google_ads',
+                'period'               => $periodValue,
+                'platform_id_field'    => 'campaign.id',
+                'date_field'           => 'segments.date',
+                'metrics'              => array_combine($metricsList, $metricsList),
+                'dimensions'           => [
+                    'report_pass',
+                    'geo_location_type',
+                    'geo_country_criterion_id',
+                    'geo_unresolved_country',
+                    'geo_unresolved_region',
+                    'geo_unresolved_city',
+                ],
+                'metadata_fields'      => self::METADATA_FIELDS,
+                'context'              => UniversalMetricConverter::getUniversalContext([
+                    'account'            => $account,
+                    'channeledAccount'   => $channeledAccount,
+                    'channeledAccountId' => $channeledAccountId,
+                    'campaign'           => $campaign,
+                    'channeledCampaign'  => $channeledCampaign,
+                    'level'              => 'campaign',
+                    'currency'           => $currency,
+                    'sourceCurrency'     => $currency,
+                ]),
+                'row_key_fields'       => [
+                    'campaign.id' => ['campaign', 'channeledCampaign'],
+                    'state'       => ['state'],
+                    'city'        => ['city'],
+                ],
+                'row_entity_fields'    => [
+                    'campaign.id' => 'channeledCampaign',
+                ],
+                'fallback_platform_id' => $channeledCampaignId
+            ], $logger);
+        }
+
+        /**
+         * Converts Google Ads campaign_search_term_insight rows into metrics.
+         * Tagged with report_pass='pmax_search_insight'. Excludes spend (ADS-07).
+         */
+        public static function pmaxSearchInsightMetrics(
+            array              $rows,
+            ?LoggerInterface   $logger = null,
+            object|string|null $channeledAccount = null,
+            object|string|null $campaign = null,
+            object|string|null $channeledCampaign = null,
+            object|string|null $period = 'daily',
+            array              $metricsToProcess = [],
+            ?string            $customFields = null,
+            object|string|null $account = null,
+            ?string            $currency = null,
+        ): ArrayCollection
+        {
+            $defaultMetrics = ['clicks', 'impressions', 'conversions', 'conversion_value'];
+            $metricsList = !empty($metricsToProcess) ? $metricsToProcess : ($customFields ? explode(',', $customFields) : $defaultMetrics);
+
+            $channeledAccountId = is_object($channeledAccount) ? (method_exists($channeledAccount, 'getId') ? $channeledAccount->getId() : (string)$channeledAccount) : (string)$channeledAccount;
+            $channeledCampaignId = is_object($channeledCampaign) ? (method_exists($channeledCampaign, 'getPlatformId') ? $channeledCampaign->getPlatformId() : (string)$channeledCampaign) : (string)$channeledCampaign;
+            $periodValue = is_object($period) && isset($period->value) ? $period->value : (string)$period;
+
+            $rows = self::tagReportPass(self::preprocessRows($rows), 'pmax_search_insight');
+
+            return UniversalMetricConverter::convert($rows, [
+                'channel'              => 'google_ads',
+                'period'               => $periodValue,
+                'platform_id_field'    => 'campaign.id',
+                'date_field'           => 'segments.date',
+                'metrics'              => array_combine($metricsList, $metricsList),
+                'dimensions'           => ['report_pass', 'search_category'],
+                'metadata_fields'      => self::METADATA_FIELDS,
+                'context'              => UniversalMetricConverter::getUniversalContext([
+                    'account'            => $account,
+                    'channeledAccount'   => $channeledAccount,
+                    'channeledAccountId' => $channeledAccountId,
+                    'campaign'           => $campaign,
+                    'channeledCampaign'  => $channeledCampaign,
+                    'level'              => 'campaign',
+                    'currency'           => $currency,
+                    'sourceCurrency'     => $currency,
+                ]),
+                'row_key_fields'       => [
+                    'campaign.id' => ['campaign', 'channeledCampaign'],
+                ],
+                'row_entity_fields'    => [
+                    'campaign.id' => 'channeledCampaign',
+                ],
+                'fallback_platform_id' => $channeledCampaignId
+            ], $logger);
+        }
+
+        /**
+         * Converts Google Ads asset_group_asset rows into metrics/labels.
+         * Tagged with report_pass='pmax_asset' and namespaced asset_group:{id}.
+         */
+        public static function pmaxAssetMetrics(
+            array              $rows,
+            ?LoggerInterface   $logger = null,
+            object|string|null $channeledAccount = null,
+            object|string|null $campaign = null,
+            object|string|null $channeledCampaign = null,
+            object|string|null $period = 'daily',
+            array              $metricsToProcess = [],
+            ?string            $customFields = null,
+            object|string|null $account = null,
+            ?string            $currency = null,
+        ): ArrayCollection
+        {
+            $defaultMetrics = ['impressions', 'clicks', 'conversions', 'conversion_value'];
+            $metricsList = !empty($metricsToProcess) ? $metricsToProcess : ($customFields ? explode(',', $customFields) : $defaultMetrics);
+
+            $channeledAccountId = is_object($channeledAccount) ? (method_exists($channeledAccount, 'getId') ? $channeledAccount->getId() : (string)$channeledAccount) : (string)$channeledAccount;
+            $channeledCampaignId = is_object($channeledCampaign) ? (method_exists($channeledCampaign, 'getPlatformId') ? $channeledCampaign->getPlatformId() : (string)$channeledCampaign) : (string)$channeledCampaign;
+            $periodValue = is_object($period) && isset($period->value) ? $period->value : (string)$period;
+
+            $rows = self::tagReportPass(self::preprocessRows($rows), 'pmax_asset');
+
+            return UniversalMetricConverter::convert($rows, [
+                'channel'              => 'google_ads',
+                'period'               => $periodValue,
+                'platform_id_field'    => 'asset.id',
+                'date_field'           => 'segments.date',
+                'metrics'              => array_combine($metricsList, $metricsList),
+                'dimensions'           => ['report_pass', 'asset_field_type', 'asset_performance_label'],
+                'metadata_fields'      => ['asset.name', 'asset.type'],
+                'context'              => UniversalMetricConverter::getUniversalContext([
+                    'account'            => $account,
+                    'channeledAccount'   => $channeledAccount,
+                    'channeledAccountId' => $channeledAccountId,
+                    'campaign'           => $campaign,
+                    'channeledCampaign'  => $channeledCampaign,
+                    'level'              => 'ad_group',
+                    'currency'           => $currency,
+                    'sourceCurrency'     => $currency,
+                ]),
+                'row_key_fields'       => [
+                    'campaign.id'             => ['campaign', 'channeledCampaign'],
+                    'asset_group_namespaced'  => ['channeledAdGroup'],
+                    'asset.id'                => ['creative'],
+                ],
+                'row_entity_fields'    => [
+                    'campaign.id'             => 'channeledCampaign',
+                    'asset_group_namespaced'  => 'channeledAdGroup',
+                    'asset.id'                => 'creative',
+                ],
+                'fallback_platform_id' => $channeledCampaignId
+            ], $logger);
+        }
+
+        /**
          * Metrics proxy for dynamic levels.
          */
         public static function metrics(
@@ -287,6 +713,7 @@
             ?LoggerInterface   $logger = null,
             object|string|null $account = null,
             ?string            $currency = null,
+            array              $geoTargetMap = [],
         ): ArrayCollection
         {
             return match ($level) {
@@ -294,8 +721,23 @@
                 'ad_group', 'adset' => self::adGroupMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account),
                 'ad' => self::adMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account),
                 'search_term', 'query' => self::searchTermMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account),
+                'pmax_network' => self::pmaxNetworkMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'pmax_placement' => self::pmaxPlacementMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'hourly' => self::hourlyMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'conversion_action' => self::conversionActionMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'geographic' => self::geographicMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency, geoTargetMap: $geoTargetMap),
+                'pmax_search_insight' => self::pmaxSearchInsightMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'pmax_asset' => self::pmaxAssetMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
                 default => self::customerMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
             };
+        }
+
+        private static function tagReportPass(array $rows, string $reportPass): array
+        {
+            return array_map(static function (array $row) use ($reportPass): array {
+                $row['report_pass'] = $reportPass;
+                return $row;
+            }, $rows);
         }
 
         /**
@@ -380,6 +822,154 @@
                     $processed['segments.device'] = $deviceNorm;
                     $processed['device'] = $deviceNorm;
                     $processed['device_type'] = $deviceNorm;
+                }
+
+                // Normalize campaign.advertising_channel_type (REST API returns camelCase advertisingChannelType)
+                $channelType = $processed['campaign.advertising_channel_type'] ?? $processed['campaign.advertisingChannelType'] ?? null;
+                if ($channelType !== null && trim((string)$channelType) !== '') {
+                    $processed['campaign.advertising_channel_type'] = strtoupper(trim((string)$channelType));
+                }
+
+                // Normalize segments.ad_network_type preserving exact v26 enum returned by the resource
+                $adNetworkType = $processed['segments.ad_network_type'] ?? $processed['segments.adNetworkType'] ?? null;
+                if ($adNetworkType !== null && trim((string)$adNetworkType) !== '') {
+                    $networkNorm = strtoupper(trim((string)$adNetworkType));
+                    $processed['segments.ad_network_type'] = $networkNorm;
+                    $processed['ad_network_type'] = $networkNorm;
+                }
+
+                // Normalize segments.hour as integer 0..23 (API INT32; formatting to 2 digits is presentation-only)
+                if (array_key_exists('segments.hour', $processed) && $processed['segments.hour'] !== null && $processed['segments.hour'] !== '') {
+                    $hourInt = (int)$processed['segments.hour'];
+                    if ($hourInt >= 0 && $hourInt <= 23) {
+                        $processed['segments.hour'] = $hourInt;
+                        $processed['hour'] = (string)$hourInt;
+                    }
+                }
+
+                // Normalize performance_max_placement_view fields (REST camelCase and snake_case)
+                $placement = $processed['performance_max_placement_view.placement']
+                    ?? $processed['performanceMaxPlacementView.placement']
+                    ?? null;
+                if ($placement !== null && trim((string)$placement) !== '') {
+                    $processed['placement'] = trim((string)$placement);
+                }
+
+                $placementType = $processed['performance_max_placement_view.placement_type']
+                    ?? $processed['performanceMaxPlacementView.placementType']
+                    ?? null;
+                if ($placementType !== null && trim((string)$placementType) !== '') {
+                    $processed['placement_type'] = strtoupper(trim((string)$placementType));
+                }
+
+                $placementDisplayName = $processed['performance_max_placement_view.display_name']
+                    ?? $processed['performanceMaxPlacementView.displayName']
+                    ?? null;
+                if ($placementDisplayName !== null && trim((string)$placementDisplayName) !== '') {
+                    $processed['placement_display_name'] = trim((string)$placementDisplayName);
+                }
+
+                $placementTargetUrl = $processed['performance_max_placement_view.target_url']
+                    ?? $processed['performanceMaxPlacementView.targetUrl']
+                    ?? null;
+                if ($placementTargetUrl !== null && trim((string)$placementTargetUrl) !== '') {
+                    $processed['placement_target_url'] = trim((string)$placementTargetUrl);
+                }
+
+                // Normalize conversion action segments
+                $convActionName = $processed['segments.conversion_action_name']
+                    ?? $processed['segments.conversionActionName']
+                    ?? null;
+                if ($convActionName !== null && trim((string)$convActionName) !== '') {
+                    $processed['conversion_action_name'] = trim((string)$convActionName);
+                }
+
+                $convActionCategory = $processed['segments.conversion_action_category']
+                    ?? $processed['segments.conversionActionCategory']
+                    ?? null;
+                if ($convActionCategory !== null && trim((string)$convActionCategory) !== '') {
+                    $processed['conversion_action_category'] = strtoupper(trim((string)$convActionCategory));
+                }
+
+                // Normalize geographic_view attributes & optional geo segments
+                $geoLocationType = $processed['geographic_view.location_type']
+                    ?? $processed['geographicView.locationType']
+                    ?? null;
+                if ($geoLocationType !== null && trim((string)$geoLocationType) !== '') {
+                    $processed['geo_location_type'] = strtoupper(trim((string)$geoLocationType));
+                }
+
+                $geoCountryCrit = $processed['geographic_view.country_criterion_id']
+                    ?? $processed['geographicView.countryCriterionId']
+                    ?? null;
+                if ($geoCountryCrit !== null && trim((string)$geoCountryCrit) !== '') {
+                    $processed['geo_country_criterion_id'] = trim((string)$geoCountryCrit);
+                }
+
+                $geoRegion = $processed['segments.geo_target_region']
+                    ?? $processed['segments.geoTargetRegion']
+                    ?? null;
+                if ($geoRegion !== null && trim((string)$geoRegion) !== '') {
+                    $processed['geo_region_resource'] = trim((string)$geoRegion);
+                }
+
+                $geoCity = $processed['segments.geo_target_city']
+                    ?? $processed['segments.geoTargetCity']
+                    ?? null;
+                if ($geoCity !== null && trim((string)$geoCity) !== '') {
+                    $processed['geo_city_resource'] = trim((string)$geoCity);
+                }
+
+                // Normalize campaign_search_term_insight.category_label
+                $searchCategory = $processed['campaign_search_term_insight.category_label']
+                    ?? $processed['campaignSearchTermInsight.categoryLabel']
+                    ?? null;
+                if ($searchCategory !== null && trim((string)$searchCategory) !== '') {
+                    $processed['search_category'] = trim((string)$searchCategory);
+                }
+
+                // Normalize asset_group & asset_group_asset fields
+                $assetGroupId = $processed['asset_group.id'] ?? $processed['assetGroup.id'] ?? null;
+                if ($assetGroupId !== null && trim((string)$assetGroupId) !== '') {
+                    $processed['asset_group_namespaced'] = 'asset_group:' . trim((string)$assetGroupId);
+                }
+                $assetFieldType = $processed['asset_group_asset.field_type']
+                    ?? $processed['assetGroupAsset.fieldType']
+                    ?? null;
+                if ($assetFieldType !== null && trim((string)$assetFieldType) !== '') {
+                    $processed['asset_field_type'] = strtoupper(trim((string)$assetFieldType));
+                }
+                $assetPerfLabel = $processed['asset_group_asset.performance_label']
+                    ?? $processed['assetGroupAsset.performanceLabel']
+                    ?? null;
+                if ($assetPerfLabel !== null && trim((string)$assetPerfLabel) !== '') {
+                    $processed['asset_performance_label'] = strtoupper(trim((string)$assetPerfLabel));
+                }
+
+                // Normalize call metrics (additive counts)
+                $phoneCalls = $processed['metrics.phone_calls'] ?? $processed['metrics.phoneCalls'] ?? null;
+                if ($phoneCalls !== null && $phoneCalls !== '') {
+                    $processed['phone_calls'] = (int)$phoneCalls;
+                }
+                $phoneImpressions = $processed['metrics.phone_impressions'] ?? $processed['metrics.phoneImpressions'] ?? null;
+                if ($phoneImpressions !== null && $phoneImpressions !== '') {
+                    $processed['phone_impressions'] = (int)$phoneImpressions;
+                }
+
+                // Normalize auction impression share ratios (0..1, non-additive ADS-08)
+                $shareFields = [
+                    'search_impression_share' => ['metrics.search_impression_share', 'metrics.searchImpressionShare'],
+                    'search_budget_lost_impression_share' => ['metrics.search_budget_lost_impression_share', 'metrics.searchBudgetLostImpressionShare'],
+                    'search_rank_lost_impression_share' => ['metrics.search_rank_lost_impression_share', 'metrics.searchRankLostImpressionShare'],
+                ];
+                foreach ($shareFields as $targetKey => [$snakeKey, $camelKey]) {
+                    $rawShare = $processed[$snakeKey] ?? $processed[$camelKey] ?? null;
+                    if ($rawShare !== null && is_numeric($rawShare)) {
+                        $val = (float)$rawShare;
+                        if ($val >= 0.0 && $val <= 1.0) {
+                            $processed[$targetKey] = $val;
+                        }
+                    }
                 }
 
                 // Keep the original nested objects for backwards compatibility or fallback

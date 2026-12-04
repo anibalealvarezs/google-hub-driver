@@ -194,6 +194,97 @@
                         ],
                     ],
                 ],
+                [
+                    'key'           => 'google_ads_pmax_network',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads PMax Network Breakdown',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'device', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'device', 'dimensions.ad_network_type'],
+                        'index_hints'      => [
+                            ['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name'],
+                        ],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_pmax_placement',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads PMax Placements',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.placement', 'dimensions.placement_type'],
+                        'index_hints'      => [
+                            ['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name'],
+                        ],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_hourly',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads Hourly Breakdown',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.hour'],
+                        'index_hints'      => [
+                            ['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name'],
+                        ],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_conversion_action',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads Conversion Action Breakdown',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.conversion_action_name', 'dimensions.conversion_action_category'],
+                        'index_hints'      => [
+                            ['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name'],
+                        ],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_geographic',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads Geographic Breakdown',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'country', 'state', 'city', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'country', 'state', 'city', 'dimensions.geo_location_type'],
+                        'index_hints'      => [
+                            ['channel', 'channeledAccount', 'channeledCampaign', 'country', 'dimensionSet', 'name'],
+                        ],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_pmax_search_insight',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads PMax Search Term Insights',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.search_category'],
+                        'index_hints'      => [
+                            ['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name'],
+                        ],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_pmax_asset',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads PMax Asset Group Assets',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'channeledAdGroup', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'channeledAdGroup', 'dimensions.asset_field_type', 'dimensions.asset_performance_label'],
+                        'index_hints'      => [
+                            ['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name'],
+                        ],
+                    ],
+                ],
             ];
         }
 
@@ -310,8 +401,13 @@
                 'cpc'                 => ['metrics.average_cpc', 'cpc'],
                 'ctr'                 => ['metrics.ctr', 'ctr'],
                 'conversion_rate'     => ['metrics.conversions_from_interactions_rate', 'conversion_rate'],
-                'video_views'         => ['metrics.video_views', 'video_views'],
-                'search_term'         => ['search_term_view.search_term', 'query'],
+                'video_views'                         => ['metrics.video_views', 'video_views'],
+                'phone_calls'                         => ['metrics.phone_calls', 'phone_calls'],
+                'phone_impressions'                   => ['metrics.phone_impressions', 'phone_impressions'],
+                'search_impression_share'             => ['metrics.search_impression_share', 'search_impression_share'],
+                'search_budget_lost_impression_share' => ['metrics.search_budget_lost_impression_share', 'search_budget_lost_impression_share'],
+                'search_rank_lost_impression_share'   => ['metrics.search_rank_lost_impression_share', 'search_rank_lost_impression_share'],
+                'search_term'                         => ['search_term_view.search_term', 'query'],
             ];
         }
 
@@ -589,6 +685,48 @@
                                     }
                                 }
                             }
+
+                            if (method_exists($api, 'getAssetGroups')) {
+                                try {
+                                    $assetGroupsData = $api->getAssetGroups($customerId);
+                                    if (!empty($assetGroupsData['results'])) {
+                                        $results[$customerId]['asset_groups'] = $assetGroupsData['results'];
+                                        if ($this->dataProcessor) {
+                                            $agEntities = \Anibalealvarezs\GoogleHubDriver\Conversions\GoogleAdsEntityConvert::assetGroups($assetGroupsData['results'], $customerId);
+                                            if ($agEntities->count() > 0) {
+                                                ($this->dataProcessor)($agEntities, 'ad_group');
+                                            }
+                                        }
+                                    }
+                                } catch (Exception $age) {
+                                    $this->logger?->warning("Could not sync Google Ads asset_groups for Customer $customerId: " . $age->getMessage());
+                                }
+                            }
+
+                            if (method_exists($api, 'getAssetGroupAssets')) {
+                                try {
+                                    $assetGroupAssetsData = $api->getAssetGroupAssets($customerId);
+                                    if (!empty($assetGroupAssetsData['results'])) {
+                                        $results[$customerId]['asset_group_assets'] = $assetGroupAssetsData['results'];
+                                        if ($this->dataProcessor) {
+                                            $agaEntities = \Anibalealvarezs\GoogleHubDriver\Conversions\GoogleAdsEntityConvert::assetGroupAssets($assetGroupAssetsData['results'], $customerId);
+                                            if ($agaEntities->count() > 0) {
+                                                ($this->dataProcessor)($agaEntities, 'ad');
+                                            }
+                                        }
+                                    }
+                                } catch (Exception $agae) {
+                                    $this->logger?->warning("Could not sync Google Ads asset_group_assets for Customer $customerId: " . $agae->getMessage());
+                                }
+                            }
+                            break;
+                        case 'asset_group':
+                            if (method_exists($api, 'getAssetGroups')) {
+                                $assetGroupsData = $api->getAssetGroups($customerId);
+                                if (!empty($assetGroupsData['results'])) {
+                                    $results[$customerId]['asset_groups'] = $assetGroupsData['results'];
+                                }
+                            }
                             break;
                         case 'campaign':
                             $campaignsData = $api->getCampaigns(
@@ -797,6 +935,180 @@
                                 }
                             }
                         }
+
+                        // Isolated breakdown passes (tagged with report_pass to prevent double counting)
+                        $breakdownPasses = $this->resolveBreakdownPassesToFetch($accCfg, $config, $levelsToFetch);
+                        $accountCurrency = $accData['currency_code'] ?? ($accData['currency'] ?? null);
+                        $accountLabel = (method_exists($caObject, 'getAccount')) ? $caObject->getAccount() : ($config['accounts_group_name'] ?? 'Default');
+                        $geoTargetCache = [];
+
+                        foreach ($breakdownPasses as $passKey) {
+                            if ($shouldContinue && !$shouldContinue()) {
+                                throw new Exception("Sync aborted by the orchestrator.");
+                            }
+
+                            $passStart = microtime(true);
+                            try {
+                                $passRows = match ($passKey) {
+                                    'pmax_network' => ($api->getMetricsForLevel(
+                                        customerId: $accountPlatformId,
+                                        level: 'campaign',
+                                        startDate: $chunk['start'],
+                                        endDate: $chunk['end'],
+                                        metrics: $requestedMetrics,
+                                        segments: ['segments.date', 'segments.device', 'segments.ad_network_type'],
+                                        where: "campaign.advertising_channel_type = 'PERFORMANCE_MAX'"
+                                    ))['results'] ?? [],
+                                    'pmax_placement' => (method_exists($api, 'getPerformanceMaxPlacements')
+                                        ? $api->getPerformanceMaxPlacements(
+                                            customerId: $accountPlatformId,
+                                            startDate: $chunk['start'],
+                                            endDate: $chunk['end'],
+                                            metrics: ['metrics.impressions'],
+                                            segments: ['segments.date']
+                                        )
+                                        : $api->getMetricsForLevel(
+                                            customerId: $accountPlatformId,
+                                            level: 'pmax_placement',
+                                            startDate: $chunk['start'],
+                                            endDate: $chunk['end'],
+                                            metrics: ['metrics.impressions'],
+                                            segments: ['segments.date']
+                                        )
+                                    )['results'] ?? [],
+                                    'hourly' => ($api->getMetricsForLevel(
+                                        customerId: $accountPlatformId,
+                                        level: 'campaign',
+                                        startDate: $chunk['start'],
+                                        endDate: $chunk['end'],
+                                        metrics: $requestedMetrics,
+                                        segments: ['segments.date', 'segments.hour']
+                                    ))['results'] ?? [],
+                                    'conversion_action' => (method_exists($api, 'getConversionActionMetrics')
+                                        ? $api->getConversionActionMetrics(
+                                            customerId: $accountPlatformId,
+                                            startDate: $chunk['start'],
+                                            endDate: $chunk['end'],
+                                            level: 'campaign',
+                                            metrics: ['metrics.conversions', 'metrics.conversions_value']
+                                        )
+                                        : $api->getMetricsForLevel(
+                                            customerId: $accountPlatformId,
+                                            level: 'campaign',
+                                            startDate: $chunk['start'],
+                                            endDate: $chunk['end'],
+                                            metrics: ['metrics.conversions', 'metrics.conversions_value'],
+                                            segments: ['segments.date', 'segments.conversion_action_name', 'segments.conversion_action_category']
+                                        )
+                                    )['results'] ?? [],
+                                    'geographic' => (function () use ($api, $accountPlatformId, $chunk, $requestedMetrics, $config): array {
+                                        $toggleCfg = is_array($config['AD_ACCOUNT'] ?? null) ? $config['AD_ACCOUNT'] : [];
+                                        $includeRegion = !empty($toggleCfg['geographic_include_region']) || !empty($config['sync_geographic_include_region']);
+                                        $includeCity = !empty($toggleCfg['geographic_include_city']) || !empty($config['sync_geographic_include_city']);
+
+                                        if (method_exists($api, 'getGeographicMetrics')) {
+                                            return ($api->getGeographicMetrics(
+                                                customerId: $accountPlatformId,
+                                                startDate: $chunk['start'],
+                                                endDate: $chunk['end'],
+                                                metrics: $requestedMetrics,
+                                                includeRegion: $includeRegion,
+                                                includeCity: $includeCity
+                                            ))['results'] ?? [];
+                                        }
+
+                                        $geoSegments = ['segments.date'];
+                                        if ($includeRegion) {
+                                            $geoSegments[] = 'segments.geo_target_region';
+                                        }
+                                        if ($includeCity) {
+                                            $geoSegments[] = 'segments.geo_target_city';
+                                        }
+
+                                        return ($api->getMetricsForLevel(
+                                            customerId: $accountPlatformId,
+                                            level: 'geographic',
+                                            startDate: $chunk['start'],
+                                            endDate: $chunk['end'],
+                                            metrics: $requestedMetrics,
+                                            segments: $geoSegments
+                                        ))['results'] ?? [];
+                                    })(),
+                                    'pmax_search_insight' => (method_exists($api, 'getCampaignSearchTermInsights')
+                                        ? $api->getCampaignSearchTermInsights(
+                                            customerId: $accountPlatformId,
+                                            startDate: $chunk['start'],
+                                            endDate: $chunk['end'],
+                                            metrics: ['metrics.clicks', 'metrics.impressions', 'metrics.conversions', 'metrics.conversions_value']
+                                        )
+                                        : $api->getMetricsForLevel(
+                                            customerId: $accountPlatformId,
+                                            level: 'pmax_search_insight',
+                                            startDate: $chunk['start'],
+                                            endDate: $chunk['end'],
+                                            metrics: ['metrics.clicks', 'metrics.impressions', 'metrics.conversions', 'metrics.conversions_value'],
+                                            segments: ['segments.date']
+                                        )
+                                    )['results'] ?? [],
+                                    'pmax_asset' => (method_exists($api, 'getAssetGroupAssetMetrics')
+                                        ? $api->getAssetGroupAssetMetrics(
+                                            customerId: $accountPlatformId,
+                                            startDate: $chunk['start'],
+                                            endDate: $chunk['end'],
+                                            metrics: ['metrics.impressions', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value']
+                                        )
+                                        : $api->getMetricsForLevel(
+                                            customerId: $accountPlatformId,
+                                            level: 'pmax_asset',
+                                            startDate: $chunk['start'],
+                                            endDate: $chunk['end'],
+                                            metrics: ['metrics.impressions', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value'],
+                                            segments: ['segments.date']
+                                        )
+                                    )['results'] ?? [],
+                                    default => [],
+                                };
+
+                                if (!empty($passRows)) {
+                                    $geoMapForPass = [];
+                                    if ($passKey === 'geographic') {
+                                        $geoMapForPass = $this->resolveGeoTargetsForRows($api, $accountPlatformId, $passRows, $geoTargetCache);
+                                    }
+
+                                    $passCollection = GoogleAdsMetricConvert::metrics(
+                                        rows: $passRows,
+                                        channeledAccount: $caObject ?? $accountPlatformId,
+                                        level: $passKey,
+                                        logger: $this->logger,
+                                        account: $accountLabel,
+                                        currency: $accountCurrency,
+                                        geoTargetMap: $geoMapForPass
+                                    );
+
+                                    if ($this->dataProcessor && $passCollection->count() > 0) {
+                                        $this->validateHierarchicalIntegrity(collection: $passCollection, type: \Anibalealvarezs\ApiDriverCore\Enums\HierarchyType::MARKETING);
+
+                                        $result = ($this->dataProcessor)($passCollection, $this->logger);
+                                        $metricsCount = $result['metrics'] ?? $passCollection->count();
+                                        $processedRows = $result['rows'] ?? count($passRows);
+                                        $duplicates = $result['duplicates'] ?? 0;
+
+                                        $totalStats['metrics'] += $metricsCount;
+                                        $totalStats['rows'] += $processedRows;
+                                        $totalStats['duplicates'] += $duplicates;
+
+                                        $elapsedMs = (int)round((microtime(true) - $passStart) * 1000);
+                                        $this->logger?->info("<<< EXITO: Google Ads pass [$passKey] sincronizado para Customer: $accountPlatformId ({$chunk['start']} a {$chunk['end']}). Métricas: $metricsCount | Filas: $processedRows | Duración: {$elapsedMs}ms");
+                                    }
+                                }
+                            } catch (Exception $bpe) {
+                                if (str_contains($bpe->getMessage(), 'Sync aborted') || $bpe instanceof \Anibalealvarezs\ApiSkeleton\Classes\Exceptions\PermanentAuthenticationException) {
+                                    throw $bpe;
+                                }
+                                $elapsedMs = (int)round((microtime(true) - $passStart) * 1000);
+                                $this->logger?->warning("Could not sync Google Ads breakdown pass [$passKey] for Customer $accountPlatformId ({$elapsedMs}ms): " . $bpe->getMessage());
+                            }
+                        }
                     }
 
                     $consecutiveFailures = 0;
@@ -842,6 +1154,95 @@
             return array_unique($levels);
         }
 
+        /**
+         * Resolves isolated breakdown passes (report_pass) to execute per date chunk.
+         *
+         * @param array $accCfg
+         * @param array $config
+         * @param array $levelsToFetch
+         * @return array<int, string>
+         */
+        private function resolveBreakdownPassesToFetch(array $accCfg, array $config, array $levelsToFetch): array
+        {
+            $toggleConfig = is_array($config['AD_ACCOUNT'] ?? null) ? $config['AD_ACCOUNT'] : [];
+            $passes = [];
+
+            if (!empty($toggleConfig['pmax_network_metrics']) || !empty($config['sync_pmax_network_metrics'])) {
+                $passes[] = 'pmax_network';
+            }
+
+            if (!empty($toggleConfig['pmax_placement_metrics']) || !empty($config['sync_pmax_placement_metrics'])) {
+                $passes[] = 'pmax_placement';
+            }
+
+            if (!empty($toggleConfig['hourly_metrics']) || !empty($config['sync_hourly_metrics'])) {
+                $passes[] = 'hourly';
+            }
+
+            if (!empty($toggleConfig['conversion_action_metrics']) || !empty($config['sync_conversion_action_metrics'])) {
+                $passes[] = 'conversion_action';
+            }
+
+            if (!empty($toggleConfig['geographic_metrics']) || !empty($config['sync_geographic_metrics'])) {
+                $passes[] = 'geographic';
+            }
+
+            if (!empty($toggleConfig['pmax_search_insight']) || !empty($config['sync_pmax_search_insight'])) {
+                $passes[] = 'pmax_search_insight';
+            }
+
+            if (!empty($toggleConfig['pmax_asset']) || !empty($config['sync_pmax_asset'])) {
+                $passes[] = 'pmax_asset';
+            }
+
+            return $passes;
+        }
+
+        /**
+         * Resolves geo target constants referenced by geographic_view rows with per-sync in-memory caching.
+         *
+         * @param GoogleAdsApi $api
+         * @param string $customerId
+         * @param array<int, array<string, mixed>> $rows
+         * @param array<string, array<string, string>> $cache
+         * @return array<string, array<string, string>>
+         */
+        private function resolveGeoTargetsForRows(GoogleAdsApi $api, string $customerId, array $rows, array &$cache): array
+        {
+            if (!method_exists($api, 'resolveGeoTargetConstants')) {
+                return $cache;
+            }
+
+            $missing = [];
+            foreach ($rows as $row) {
+                $gv = $row['geographicView'] ?? $row['geographic_view'] ?? [];
+                $countryCrit = (string)($gv['countryCriterionId'] ?? $gv['country_criterion_id'] ?? '');
+                if ($countryCrit !== '' && !isset($cache[$countryCrit]) && !isset($cache["geoTargetConstants/{$countryCrit}"])) {
+                    $missing[] = $countryCrit;
+                }
+                $seg = $row['segments'] ?? [];
+                foreach (['geoTargetRegion', 'geo_target_region', 'geoTargetCity', 'geo_target_city'] as $k) {
+                    $val = (string)($seg[$k] ?? '');
+                    if ($val !== '' && !isset($cache[$val])) {
+                        $missing[] = $val;
+                    }
+                }
+            }
+
+            if ($missing !== []) {
+                try {
+                    $resolved = $api->resolveGeoTargetConstants($customerId, array_values(array_unique($missing)));
+                    foreach ($resolved as $k => $v) {
+                        $cache[$k] = $v;
+                    }
+                } catch (Exception $e) {
+                    $this->logger?->warning("Failed to resolve Google Ads geo_target_constant batch for Customer $customerId: " . $e->getMessage());
+                }
+            }
+
+            return $cache;
+        }
+
         public function syncMetrics(\DateTime $startDate, \DateTime $endDate, array $config = [], ?callable $shouldContinue = null, ?callable $identityMapper = null): Response
         {
             return $this->sync($startDate, $endDate, $config, $shouldContinue, $identityMapper);
@@ -858,14 +1259,24 @@
                     'metrics_strategy'    => 'default',
                 ],
                 'AD_ACCOUNT' => [
-                    'ad_account_metrics'  => false,
-                    'campaigns'           => true,
-                    'campaign_metrics'    => false,
-                    'adgroups'            => true,
-                    'adgroup_metrics'     => false,
-                    'ads'                 => true,
-                    'ad_metrics'          => true,
-                    'search_term_metrics' => false,
+                    'ad_account_metrics'     => false,
+                    'campaigns'              => true,
+                    'campaign_metrics'       => false,
+                    'adgroups'               => true,
+                    'adgroup_metrics'        => false,
+                    'ads'                    => true,
+                    'ad_metrics'             => true,
+                    'search_term_metrics'    => false,
+                    'pmax_network_metrics'      => true,
+                    'pmax_placement_metrics'    => true,
+                    'hourly_metrics'            => false,
+                    'conversion_action_metrics' => true,
+                    'geographic_metrics'        => false,
+                    'geographic_include_region' => false,
+                    'geographic_include_city'   => false,
+                    'pmax_search_insight'       => false,
+                    'pmax_asset'                => false,
+                    'asset_groups'              => true,
                 ],
                 'entity'     => [
                     'id'                   => '',
