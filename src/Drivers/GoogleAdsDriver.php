@@ -1063,31 +1063,41 @@
                                         }
 
                                         $merged = [];
+                                        $dayStart = new DateTime($chunk['start']);
+                                        $dayEnd = (new DateTime($chunk['end']))->modify('+1 day');
+                                        $dayPeriod = new \DatePeriod($dayStart, new \DateInterval('P1D'), $dayEnd);
+
                                         foreach ($pmaxCampaignIds as $pmaxCampaignId) {
                                             $whereClause = "campaign_search_term_insight.campaign_id = {$pmaxCampaignId}";
-                                            $res = method_exists($api, 'getCampaignSearchTermInsights')
-                                                ? $api->getCampaignSearchTermInsights(
-                                                    customerId: $accountPlatformId,
-                                                    startDate: $chunk['start'],
-                                                    endDate: $chunk['end'],
-                                                    metrics: ['metrics.clicks', 'metrics.impressions', 'metrics.conversions', 'metrics.conversions_value'],
-                                                    where: $whereClause
-                                                )
-                                                : $api->getMetricsForLevel(
-                                                    customerId: $accountPlatformId,
-                                                    level: 'pmax_search_insight',
-                                                    startDate: $chunk['start'],
-                                                    endDate: $chunk['end'],
-                                                    metrics: ['metrics.clicks', 'metrics.impressions', 'metrics.conversions', 'metrics.conversions_value'],
-                                                    segments: ['segments.date'],
-                                                    where: $whereClause
-                                                );
+                                            foreach ($dayPeriod as $dayObj) {
+                                                $dayStr = $dayObj->format('Y-m-d');
+                                                $res = method_exists($api, 'getCampaignSearchTermInsights')
+                                                    ? $api->getCampaignSearchTermInsights(
+                                                        customerId: $accountPlatformId,
+                                                        startDate: $dayStr,
+                                                        endDate: $dayStr,
+                                                        metrics: ['metrics.clicks', 'metrics.impressions', 'metrics.conversions', 'metrics.conversions_value'],
+                                                        where: $whereClause
+                                                    )
+                                                    : $api->getMetricsForLevel(
+                                                        customerId: $accountPlatformId,
+                                                        level: 'pmax_search_insight',
+                                                        startDate: $dayStr,
+                                                        endDate: $dayStr,
+                                                        metrics: ['metrics.clicks', 'metrics.impressions', 'metrics.conversions', 'metrics.conversions_value'],
+                                                        segments: [],
+                                                        where: $whereClause
+                                                    );
 
-                                            foreach ($res['results'] ?? [] as $row) {
-                                                if (!isset($row['campaign']['id']) && !isset($row['campaign.id'])) {
-                                                    $row['campaign']['id'] = $pmaxCampaignId;
+                                                foreach ($res['results'] ?? [] as $row) {
+                                                    if (!isset($row['campaign']['id']) && !isset($row['campaign.id'])) {
+                                                        $row['campaign']['id'] = $pmaxCampaignId;
+                                                    }
+                                                    if (!isset($row['segments']['date']) && !isset($row['segments.date'])) {
+                                                        $row['segments']['date'] = $dayStr;
+                                                    }
+                                                    $merged[] = $row;
                                                 }
-                                                $merged[] = $row;
                                             }
                                         }
 
