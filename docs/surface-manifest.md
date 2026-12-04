@@ -81,8 +81,8 @@ identities and zero double counting against base totals:
 | `hourly` | `hourly_metrics` (`false`, opt-in) | `campaign` + `segments.hour` (`0..23`) | Base metrics, integer hour `0..23` |
 | `conversion_action` | `conversion_action_metrics` (`true`) | `campaign` + `segments.conversion_action_*` | `conversions`, `conversion_value` only (`ADS-05`) |
 | `geographic` | `geographic_metrics` (`false`, opt-in) | `geographic_view` + `geo_target_constant` | Country guaranteed; `state`/`city` opt-in via `geographic_include_region` / `geographic_include_city` (`ADS-10`) |
-| `pmax_search_insight` | `pmax_search_insight` (`false`, opt-in) | `campaign_search_term_insight` | `clicks`, `impressions`, `conversions`, `conversion_value` (no `spend`, `ADS-07`) |
-| `pmax_asset` | `pmax_asset` (`false`, opt-in) | `asset_group_asset` | Entity sync once per account (`asset_group:{id}`); daily metrics via `getAssetGroupAssetMetrics()`. Persisted/groupable dimensions: `dimensions.asset_field_type`, `dimensions.asset_performance_label`, `channeledAdGroup` (exposed as `adGroup` in HTTP/MCP `groupBy`) |
+| `pmax_search_insight` | `pmax_search_insight` (`false`, opt-in) | `campaign_search_term_insight` | `clicks`, `impressions`, `conversions`, `conversion_value` (no `spend`, `ADS-07`); queried per PMax `campaign_id` and day-by-day without `segments.date` in `SELECT` per v26 rules |
+| `pmax_asset` | `pmax_asset` (`false`, opt-in) | `asset_group_asset` | Entity sync once per account (`asset_group:{id}`); daily metrics via `getAssetGroupAssetMetrics()`. Persisted/groupable dimensions: `dimensions.asset_field_type`, `channeledAdGroup` (exposed as `adGroup` in HTTP/MCP `groupBy`); `performance_label` removed in v26 |
 
 Additional base metrics: `phone_calls`, `phone_impressions` (additive `SUM`), and
 `search_impression_share`, `search_budget_lost_impression_share`, `search_rank_lost_impression_share`

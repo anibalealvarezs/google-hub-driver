@@ -375,7 +375,6 @@ class GoogleAdsMetricConvertTest extends TestCase
         }
         $this->assertSame('pmax_asset', $assetDims['report_pass'] ?? null);
         $this->assertSame('HEADLINE', $assetDims['asset_field_type'] ?? null);
-        $this->assertSame('BEST', $assetDims['asset_performance_label'] ?? null);
 
         $callShareRows = [[
             'campaign' => ['id' => '555', 'advertisingChannelType' => 'SEARCH'],

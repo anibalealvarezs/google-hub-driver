@@ -677,7 +677,7 @@
                 'platform_id_field'    => 'asset.id',
                 'date_field'           => 'segments.date',
                 'metrics'              => array_combine($metricsList, $metricsList),
-                'dimensions'           => ['report_pass', 'asset_field_type', 'asset_performance_label'],
+                'dimensions'           => ['report_pass', 'asset_field_type'],
                 'metadata_fields'      => ['asset.name', 'asset.type'],
                 'context'              => UniversalMetricConverter::getUniversalContext([
                     'account'            => $account,

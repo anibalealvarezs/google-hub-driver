@@ -279,7 +279,7 @@
                     'metric_config' => [
                         'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
                         'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'channeledAdGroup', 'name', 'period'],
-                        'groupable_fields' => ['channeledCampaign', 'channeledAdGroup', 'dimensions.asset_field_type', 'dimensions.asset_performance_label'],
+                        'groupable_fields' => ['channeledCampaign', 'channeledAdGroup', 'dimensions.asset_field_type'],
                         'index_hints'      => [
                             ['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name'],
                         ],
