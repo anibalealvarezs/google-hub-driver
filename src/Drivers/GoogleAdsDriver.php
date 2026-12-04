@@ -861,6 +861,7 @@
                         $api->setLoginCustomerId($loginCustomerId);
                     }
                     $chunks = DateHelper::getDateChunks($startDate->format('Y-m-d'), $endDate->format('Y-m-d'), $chunkSize);
+                    $pmaxCampaignIds = null;
 
                     foreach ($chunks as $chunk) {
                         foreach ($levelsToFetch as $level) {
@@ -1053,22 +1054,45 @@
                                             segments: $geoSegments
                                         ))['results'] ?? [];
                                     })(),
-                                    'pmax_search_insight' => (method_exists($api, 'getCampaignSearchTermInsights')
-                                        ? $api->getCampaignSearchTermInsights(
-                                            customerId: $accountPlatformId,
-                                            startDate: $chunk['start'],
-                                            endDate: $chunk['end'],
-                                            metrics: ['metrics.clicks', 'metrics.impressions', 'metrics.conversions', 'metrics.conversions_value']
-                                        )
-                                        : $api->getMetricsForLevel(
-                                            customerId: $accountPlatformId,
-                                            level: 'pmax_search_insight',
-                                            startDate: $chunk['start'],
-                                            endDate: $chunk['end'],
-                                            metrics: ['metrics.clicks', 'metrics.impressions', 'metrics.conversions', 'metrics.conversions_value'],
-                                            segments: ['segments.date']
-                                        )
-                                    )['results'] ?? [],
+                                    'pmax_search_insight' => (function () use ($api, $accountPlatformId, $chunk, &$pmaxCampaignIds): array {
+                                        if ($pmaxCampaignIds === null) {
+                                            $pmaxCampaignIds = $this->resolvePmaxCampaignIds($api, $accountPlatformId);
+                                        }
+                                        if ($pmaxCampaignIds === []) {
+                                            return [];
+                                        }
+
+                                        $merged = [];
+                                        foreach ($pmaxCampaignIds as $pmaxCampaignId) {
+                                            $whereClause = "campaign_search_term_insight.campaign_id = {$pmaxCampaignId}";
+                                            $res = method_exists($api, 'getCampaignSearchTermInsights')
+                                                ? $api->getCampaignSearchTermInsights(
+                                                    customerId: $accountPlatformId,
+                                                    startDate: $chunk['start'],
+                                                    endDate: $chunk['end'],
+                                                    metrics: ['metrics.clicks', 'metrics.impressions', 'metrics.conversions', 'metrics.conversions_value'],
+                                                    where: $whereClause
+                                                )
+                                                : $api->getMetricsForLevel(
+                                                    customerId: $accountPlatformId,
+                                                    level: 'pmax_search_insight',
+                                                    startDate: $chunk['start'],
+                                                    endDate: $chunk['end'],
+                                                    metrics: ['metrics.clicks', 'metrics.impressions', 'metrics.conversions', 'metrics.conversions_value'],
+                                                    segments: ['segments.date'],
+                                                    where: $whereClause
+                                                );
+
+                                            foreach ($res['results'] ?? [] as $row) {
+                                                if (!isset($row['campaign']['id']) && !isset($row['campaign.id'])) {
+                                                    $row['campaign']['id'] = $pmaxCampaignId;
+                                                }
+                                                $merged[] = $row;
+                                            }
+                                        }
+
+                                        return $merged;
+                                    })(),
                                     'pmax_asset' => (method_exists($api, 'getAssetGroupAssetMetrics')
                                         ? $api->getAssetGroupAssetMetrics(
                                             customerId: $accountPlatformId,
@@ -1215,6 +1239,40 @@
             }
 
             return $passes;
+        }
+
+        /**
+         * Resolves Performance Max campaign IDs for an account (required by GAQL v26
+         * campaign_search_term_insight, which mandates a single campaign_id filter per query).
+         *
+         * @param GoogleAdsApi $api
+         * @param string $customerId
+         * @return array<int, string>
+         */
+        private function resolvePmaxCampaignIds(GoogleAdsApi $api, string $customerId): array
+        {
+            if (!method_exists($api, 'getCampaigns')) {
+                return [];
+            }
+
+            try {
+                $response = $api->getCampaigns($customerId);
+            } catch (\Throwable $e) {
+                $this->logger?->warning("Could not resolve PMax campaign IDs for Customer {$customerId}: " . $e->getMessage());
+                return [];
+            }
+
+            $ids = [];
+            foreach ($response['results'] ?? [] as $row) {
+                $campaign = $row['campaign'] ?? [];
+                $channelType = strtoupper((string)($campaign['advertisingChannelType'] ?? $campaign['advertising_channel_type'] ?? ''));
+                $id = preg_replace('/[^0-9]/', '', (string)($campaign['id'] ?? ''));
+                if ($id !== '' && ($channelType === 'PERFORMANCE_MAX' || $channelType === '')) {
+                    $ids[$id] = $id;
+                }
+            }
+
+            return array_values($ids);
         }
 
         /**

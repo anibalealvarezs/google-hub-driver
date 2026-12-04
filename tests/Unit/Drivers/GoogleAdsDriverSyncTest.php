@@ -456,15 +456,31 @@ class GoogleAdsDriverSyncTest extends TestCase
                 ];
             });
 
-        $mockApi->method('getCampaignSearchTermInsights')
+        $mockApi->method('getCampaigns')
             ->willReturn([
                 'results' => [[
-                    'campaign' => ['id' => '700'],
-                    'campaignSearchTermInsight' => ['id' => '1', 'categoryLabel' => 'running shoes'],
-                    'metrics' => ['clicks' => '15', 'impressions' => '300', 'conversions' => '2', 'conversionsValue' => '90'],
-                    'segments' => ['date' => '2026-11-01'],
+                    'campaign' => ['id' => '700', 'advertisingChannelType' => 'PERFORMANCE_MAX'],
                 ]],
             ]);
+
+        $mockApi->method('getCampaignSearchTermInsights')
+            ->willReturnCallback(function (
+                string $customerId,
+                string $startDate,
+                string $endDate,
+                array $metrics = [],
+                string $where = ''
+            ): array {
+                $this->assertStringContainsString('campaign_search_term_insight.campaign_id = 700', $where);
+                return [
+                    'results' => [[
+                        'campaign' => ['id' => '700'],
+                        'campaignSearchTermInsight' => ['id' => '1', 'categoryLabel' => 'running shoes'],
+                        'metrics' => ['clicks' => '15', 'impressions' => '300', 'conversions' => '2', 'conversionsValue' => '90'],
+                        'segments' => ['date' => '2026-11-01'],
+                    ]],
+                ];
+            });
 
         $mockApi->method('getAssetGroupAssetMetrics')
             ->willReturn([
