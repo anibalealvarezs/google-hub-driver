@@ -637,9 +637,11 @@
                 ]),
                 'row_key_fields'       => [
                     'campaign.id' => ['campaign', 'channeledCampaign'],
+                    'pmax_query'  => ['query'],
                 ],
                 'row_entity_fields'    => [
                     'campaign.id' => 'channeledCampaign',
+                    'pmax_query'  => 'query',
                 ],
                 'fallback_platform_id' => $channeledCampaignId
             ], $logger);
@@ -925,7 +927,12 @@
                     ?? $processed['campaignSearchTermInsight.categoryLabel']
                     ?? null;
                 if ($searchCategory !== null && trim((string)$searchCategory) !== '') {
-                    $processed['search_category'] = trim((string)$searchCategory);
+                    $cleanCategory = trim((string)$searchCategory);
+                    $processed['search_category'] = $cleanCategory;
+                    $classifiableTheme = self::extractClassifiablePmaxTheme($cleanCategory);
+                    if ($classifiableTheme !== null) {
+                        $processed['pmax_query'] = $classifiableTheme;
+                    }
                 }
 
                 // Normalize asset_group & asset_group_asset fields
@@ -977,5 +984,38 @@
 
                 return $processed;
             }, $rows);
+        }
+
+        /**
+         * Returns a classifiable PMax search theme label, or null for blank / synthetic catch-all buckets
+         * so TypeSafe classification is never wasted on unclassifiable labels.
+         */
+        public static function extractClassifiablePmaxTheme(?string $label): ?string
+        {
+            if ($label === null) {
+                return null;
+            }
+
+            $trimmed = trim($label);
+            if ($trimmed === '') {
+                return null;
+            }
+
+            $lower = mb_strtolower($trimmed);
+            $ignored = [
+                'other',
+                'other search categories',
+                '(not set)',
+                'not set',
+                'unknown',
+                'unspecified',
+                'uncategorized',
+            ];
+
+            if (in_array($lower, $ignored, true)) {
+                return null;
+            }
+
+            return $trimmed;
         }
     }

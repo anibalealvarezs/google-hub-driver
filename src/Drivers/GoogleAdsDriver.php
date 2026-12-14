@@ -265,8 +265,8 @@
                     'label'         => 'Google Ads PMax Search Term Insights',
                     'metric_config' => [
                         'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
-                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
-                        'groupable_fields' => ['channeledCampaign', 'dimensions.search_category'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'query', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'query', 'dimensions.search_category'],
                         'index_hints'      => [
                             ['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name'],
                         ],
