@@ -3,6 +3,9 @@
     namespace Anibalealvarezs\GoogleHubDriver\Drivers;
 
     use Anibalealvarezs\ApiDriverCore\Enums\AssetCategory;
+    use Anibalealvarezs\ApiDriverCore\Enums\FunnelRole;
+    use Anibalealvarezs\ApiDriverCore\Enums\FunnelStage;
+    use Anibalealvarezs\ApiDriverCore\Interfaces\FunnelCapabilityProviderInterface;
     use Anibalealvarezs\ApiDriverCore\Interfaces\SyncDriverInterface;
     use Anibalealvarezs\ApiDriverCore\Routes\AssetRoutes;
     use Anibalealvarezs\ApiDriverCore\Traits\SyncDriverTrait;
@@ -28,7 +31,7 @@
     use Anibalealvarezs\ApiDriverCore\Interfaces\PageableInterface;
     use Anibalealvarezs\ApiDriverCore\Helpers\FieldsNormalizerHelper;
 
-    class GoogleAnalyticsDriver implements SyncDriverInterface, CanonicalMetricDictionaryProviderInterface, ChanneledAccountableInterface, PageableInterface, AggregationProfileProviderInterface, MetricProfileProviderInterface, LiveWindowProviderInterface
+    class GoogleAnalyticsDriver implements SyncDriverInterface, CanonicalMetricDictionaryProviderInterface, ChanneledAccountableInterface, PageableInterface, AggregationProfileProviderInterface, MetricProfileProviderInterface, LiveWindowProviderInterface, FunnelCapabilityProviderInterface
     {
         public const DEFAULT_MAX_WORKERS = 3;
 
@@ -48,6 +51,49 @@
         public static function getPublicResources(): array
         {
             return ['metrics' => 'ga_metrics'];
+        }
+
+        public static function getFunnelRoles(): array
+        {
+            return [FunnelRole::WEB_ANALYTICS];
+        }
+
+        public static function getFunnelStageSignals(): array
+        {
+            return [
+                FunnelStage::TOFU->value => [
+                    'metrics' => ['new_users', 'active_users'],
+                ],
+                FunnelStage::MOFU->value => [
+                    'metrics' => ['sessions', 'engaged_sessions', 'screen_page_views'],
+                    'key_event_categories' => ['engagement', 'activation'],
+                ],
+                FunnelStage::BOFU->value => [
+                    'metrics' => ['conversions', 'transactions'],
+                    'value_metrics' => ['revenue', 'total_revenue'],
+                    'key_event_dictionary' => true,
+                    'key_event_categories' => ['conversion', 'purchase', 'lead'],
+                    'attribution_type' => 'analytics_verified',
+                ],
+                FunnelStage::RETENTION->value => [
+                    'metrics' => ['active_users', 'sessions'],
+                    'user_type' => 'returning',
+                ],
+            ];
+        }
+
+        public static function supportsObjectiveSplitting(): bool
+        {
+            return false;
+        }
+
+        public static function getIdentityBridgeCapabilities(): array
+        {
+            return [
+                'participates_in_journeys' => true,
+                'identity_keys' => ['client_id', 'utm_source', 'utm_medium', 'utm_campaign'],
+                'role' => 'both',
+            ];
         }
 
         public static function getChannelLabel(): string

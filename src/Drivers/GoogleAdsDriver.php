@@ -5,8 +5,12 @@
     use Anibalealvarezs\ApiDriverCore\Classes\AggregationProfileTemplates;
     use Anibalealvarezs\ApiDriverCore\Classes\MetricProfileTemplates;
     use Anibalealvarezs\ApiDriverCore\Helpers\FieldsNormalizerHelper;
+    use Anibalealvarezs\ApiDriverCore\Enums\CanonicalCampaignObjective;
+    use Anibalealvarezs\ApiDriverCore\Enums\FunnelRole;
+    use Anibalealvarezs\ApiDriverCore\Enums\FunnelStage;
     use Anibalealvarezs\ApiDriverCore\Interfaces\AggregationProfileProviderInterface;
     use Anibalealvarezs\ApiDriverCore\Interfaces\CanonicalMetricDictionaryProviderInterface;
+    use Anibalealvarezs\ApiDriverCore\Interfaces\FunnelCapabilityProviderInterface;
     use Anibalealvarezs\ApiDriverCore\Interfaces\MetricProfileProviderInterface;
     use Anibalealvarezs\ApiDriverCore\Interfaces\QueryClassifiableInterface;
     use Anibalealvarezs\ApiDriverCore\Traits\HasHierarchicalValidationTrait;
@@ -25,7 +29,7 @@
     use Exception;
     use Psr\Log\LoggerInterface;
 
-    class GoogleAdsDriver implements SyncDriverInterface, ChanneledAccountableInterface, MetricProfileProviderInterface, AggregationProfileProviderInterface, CanonicalMetricDictionaryProviderInterface, QueryClassifiableInterface
+    class GoogleAdsDriver implements SyncDriverInterface, ChanneledAccountableInterface, MetricProfileProviderInterface, AggregationProfileProviderInterface, CanonicalMetricDictionaryProviderInterface, QueryClassifiableInterface, FunnelCapabilityProviderInterface
     {
         use HasHierarchicalValidationTrait;
         use SyncDriverTrait, GoogleSyncDriverTrait {
@@ -45,6 +49,69 @@
         public static function supportsQueryClassification(): bool
         {
             return true;
+        }
+
+        public static function getFunnelRoles(): array
+        {
+            return [FunnelRole::PAID_MEDIA];
+        }
+
+        public static function getFunnelStageSignals(): array
+        {
+            return [
+                FunnelStage::TOFU->value => [
+                    'metrics' => ['impressions'],
+                    'spend_metric' => 'spend',
+                ],
+                FunnelStage::MOFU->value => [
+                    'metrics' => ['clicks'],
+                    'spend_metric' => 'spend',
+                ],
+                FunnelStage::BOFU->value => [
+                    'metrics' => ['conversions'],
+                    'value_metrics' => ['conversions_value', 'revenue'],
+                    'spend_metric' => 'spend',
+                    'attribution_type' => 'platform_attributed',
+                ],
+            ];
+        }
+
+        public static function supportsObjectiveSplitting(): bool
+        {
+            return true;
+        }
+
+        public static function mapCampaignObjectiveToCanonical(?string $advertisingChannelType, ?string $conversionActionCategory = null): CanonicalCampaignObjective
+        {
+            $category = strtoupper(trim((string) $conversionActionCategory));
+            if ($category !== '') {
+                return match ($category) {
+                    'PURCHASE', 'STORE_SALE', 'BEGIN_CHECKOUT', 'ADD_TO_CART' => CanonicalCampaignObjective::SALES,
+                    'SUBMIT_LEAD_FORM', 'SIGNUP', 'PHONE_CALL_LEAD', 'IMPORTED_LEAD', 'QUALIFIED_LEAD', 'CONVERTED_LEAD', 'BOOK_APPOINTMENT', 'REQUEST_QUOTE', 'CONTACT' => CanonicalCampaignObjective::LEADS,
+                    'DOWNLOAD' => CanonicalCampaignObjective::APP_PROMOTION,
+                    'PAGE_VIEW', 'ENGAGEMENT', 'OUTBOUND_CLICK' => CanonicalCampaignObjective::ENGAGEMENT,
+                    default => CanonicalCampaignObjective::OTHER,
+                };
+            }
+
+            $channelType = strtoupper(trim((string) $advertisingChannelType));
+
+            return match ($channelType) {
+                'DISPLAY', 'VIDEO', 'DEMAND_GEN' => CanonicalCampaignObjective::AWARENESS,
+                'DISCOVERY', 'SMART' => CanonicalCampaignObjective::TRAFFIC,
+                'SEARCH', 'PERFORMANCE_MAX', 'SHOPPING', 'LOCAL', 'HOTEL', 'TRAVEL' => CanonicalCampaignObjective::SALES,
+                'MULTI_CHANNEL' => CanonicalCampaignObjective::APP_PROMOTION,
+                default => CanonicalCampaignObjective::OTHER,
+            };
+        }
+
+        public static function getIdentityBridgeCapabilities(): array
+        {
+            return [
+                'participates_in_journeys' => true,
+                'identity_keys' => ['utm_campaign', 'utm_source', 'utm_medium', 'gclid'],
+                'role' => 'touchpoint',
+            ];
         }
 
         protected ?GoogleAdsApi $api = null;

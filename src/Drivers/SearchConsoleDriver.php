@@ -6,11 +6,14 @@
     use Anibalealvarezs\ApiDriverCore\Classes\UniversalEntity;
     use Anibalealvarezs\ApiDriverCore\Classes\MetricProfileTemplates;
     use Anibalealvarezs\ApiDriverCore\Enums\AssetCategory;
+    use Anibalealvarezs\ApiDriverCore\Enums\FunnelRole;
+    use Anibalealvarezs\ApiDriverCore\Enums\FunnelStage;
     use Anibalealvarezs\ApiDriverCore\Enums\InstanceTier;
     use Anibalealvarezs\ApiDriverCore\Helpers\FieldsNormalizerHelper;
     use Anibalealvarezs\ApiDriverCore\Interfaces\ChanneledAccountableInterface;
     use Anibalealvarezs\ApiDriverCore\Interfaces\AggregationProfileProviderInterface;
     use Anibalealvarezs\ApiDriverCore\Interfaces\CanonicalMetricDictionaryProviderInterface;
+    use Anibalealvarezs\ApiDriverCore\Interfaces\FunnelCapabilityProviderInterface;
     use Anibalealvarezs\ApiDriverCore\Interfaces\MetricProfileProviderInterface;
     use Anibalealvarezs\ApiDriverCore\Interfaces\PageableInterface;
     use Anibalealvarezs\ApiDriverCore\Interfaces\QueryClassifiableInterface;
@@ -39,7 +42,7 @@
     use Anibalealvarezs\GoogleHubDriver\Enums\GoogleEntityType;
     use Anibalealvarezs\GoogleHubDriver\Enums\GoogleFeature;
 
-    class SearchConsoleDriver implements SyncDriverInterface, PageableInterface, ChanneledAccountableInterface, MetricProfileProviderInterface, AggregationProfileProviderInterface, CanonicalMetricDictionaryProviderInterface, QueryClassifiableInterface
+    class SearchConsoleDriver implements SyncDriverInterface, PageableInterface, ChanneledAccountableInterface, MetricProfileProviderInterface, AggregationProfileProviderInterface, CanonicalMetricDictionaryProviderInterface, QueryClassifiableInterface, FunnelCapabilityProviderInterface
     {
         use HasHierarchicalValidationTrait;
         use SyncDriverTrait, GoogleSyncDriverTrait {
@@ -70,6 +73,47 @@
         public static function supportsQueryClassification(): bool
         {
             return true;
+        }
+
+        public static function getFunnelRoles(): array
+        {
+            return [FunnelRole::ORGANIC_SEARCH];
+        }
+
+        public static function getFunnelStageSignals(): array
+        {
+            return [
+                FunnelStage::TOFU->value => [
+                    'metrics' => ['impressions', 'clicks'],
+                    'query_intent_map' => ['informational'],
+                    'exclude_negative' => true,
+                ],
+                FunnelStage::MOFU->value => [
+                    'metrics' => ['clicks', 'impressions'],
+                    'query_intent_map' => ['commercial', 'navigational'],
+                    'exclude_negative' => true,
+                ],
+                FunnelStage::BOFU->value => [
+                    'metrics' => ['clicks'],
+                    'query_intent_map' => ['transactional'],
+                    'exclude_negative' => true,
+                    'attribution_type' => 'intent_inferred',
+                ],
+            ];
+        }
+
+        public static function supportsObjectiveSplitting(): bool
+        {
+            return false;
+        }
+
+        public static function getIdentityBridgeCapabilities(): array
+        {
+            return [
+                'participates_in_journeys' => false,
+                'identity_keys' => [],
+                'role' => 'none',
+            ];
         }
 
         /**
