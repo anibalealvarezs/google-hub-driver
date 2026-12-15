@@ -730,8 +730,128 @@
                 'geographic' => self::geographicMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency, geoTargetMap: $geoTargetMap),
                 'pmax_search_insight' => self::pmaxSearchInsightMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
                 'pmax_asset' => self::pmaxAssetMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'audience', 'campaign_audience' => self::audienceMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'demographics_age' => self::demographicsAgeMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'demographics_gender' => self::demographicsGenderMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'demographics_income' => self::demographicsIncomeMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'demographics_parental' => self::demographicsParentalMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'keyword' => self::keywordMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'shopping_product' => self::shoppingProductMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'landing_page' => self::landingPageMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'network' => self::networkMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'placement' => self::placementMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
+                'campaign_asset', 'asset' => self::campaignAssetMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
                 default => self::customerMetrics(rows: $rows, logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency),
             };
+        }
+
+        private static function convertBreakdownPass(
+            array              $rows,
+            string             $reportPass,
+            array              $dimensions,
+            array              $defaultMetrics = ['spend', 'clicks', 'impressions', 'conversions', 'conversion_value'],
+            ?LoggerInterface   $logger = null,
+            object|string|null $channeledAccount = null,
+            object|string|null $campaign = null,
+            object|string|null $channeledCampaign = null,
+            object|string|null $period = 'daily',
+            array              $metricsToProcess = [],
+            ?string            $customFields = null,
+            object|string|null $account = null,
+            ?string            $currency = null,
+            array              $extraRowKeyFields = [],
+        ): ArrayCollection {
+            $metricsList = !empty($metricsToProcess) ? $metricsToProcess : ($customFields ? explode(',', $customFields) : $defaultMetrics);
+
+            $channeledAccountId = is_object($channeledAccount) ? (method_exists($channeledAccount, 'getId') ? $channeledAccount->getId() : (string)$channeledAccount) : (string)$channeledAccount;
+            $channeledCampaignId = is_object($channeledCampaign) ? (method_exists($channeledCampaign, 'getPlatformId') ? $channeledCampaign->getPlatformId() : (string)$channeledCampaign) : (string)$channeledCampaign;
+            $periodValue = is_object($period) && isset($period->value) ? $period->value : (string)$period;
+
+            $rows = self::tagReportPass(self::preprocessRows($rows), $reportPass);
+
+            $rowKeyFields = array_merge([
+                'campaign.id' => ['campaign', 'channeledCampaign'],
+            ], $extraRowKeyFields);
+
+            return UniversalMetricConverter::convert($rows, [
+                'channel'              => 'google_ads',
+                'period'               => $periodValue,
+                'platform_id_field'    => 'campaign.id',
+                'date_field'           => 'segments.date',
+                'metrics'              => array_combine($metricsList, $metricsList),
+                'dimensions'           => array_values(array_unique(array_merge(['report_pass'], $dimensions))),
+                'metadata_fields'      => self::METADATA_FIELDS,
+                'context'              => UniversalMetricConverter::getUniversalContext([
+                    'account'            => $account,
+                    'channeledAccount'   => $channeledAccount,
+                    'channeledAccountId' => $channeledAccountId,
+                    'campaign'           => $campaign,
+                    'channeledCampaign'  => $channeledCampaign,
+                    'level'              => 'campaign',
+                    'currency'           => $currency,
+                    'sourceCurrency'     => $currency,
+                ]),
+                'row_key_fields'       => $rowKeyFields,
+                'row_entity_fields'    => [
+                    'campaign.id' => 'channeledCampaign',
+                ],
+                'fallback_platform_id' => $channeledCampaignId,
+            ], $logger);
+        }
+
+        public static function audienceMetrics(array $rows, ?LoggerInterface $logger = null, object|string|null $channeledAccount = null, object|string|null $account = null, ?string $currency = null): ArrayCollection
+        {
+            return self::convertBreakdownPass($rows, 'audience', ['audience_id', 'audience_name', 'audience_type'], logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency);
+        }
+
+        public static function demographicsAgeMetrics(array $rows, ?LoggerInterface $logger = null, object|string|null $channeledAccount = null, object|string|null $account = null, ?string $currency = null): ArrayCollection
+        {
+            return self::convertBreakdownPass($rows, 'demographics_age', ['age_range'], logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency);
+        }
+
+        public static function demographicsGenderMetrics(array $rows, ?LoggerInterface $logger = null, object|string|null $channeledAccount = null, object|string|null $account = null, ?string $currency = null): ArrayCollection
+        {
+            return self::convertBreakdownPass($rows, 'demographics_gender', ['gender'], logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency);
+        }
+
+        public static function demographicsIncomeMetrics(array $rows, ?LoggerInterface $logger = null, object|string|null $channeledAccount = null, object|string|null $account = null, ?string $currency = null): ArrayCollection
+        {
+            return self::convertBreakdownPass($rows, 'demographics_income', ['income_range'], logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency);
+        }
+
+        public static function demographicsParentalMetrics(array $rows, ?LoggerInterface $logger = null, object|string|null $channeledAccount = null, object|string|null $account = null, ?string $currency = null): ArrayCollection
+        {
+            return self::convertBreakdownPass($rows, 'demographics_parental', ['parental_status'], logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency);
+        }
+
+        public static function keywordMetrics(array $rows, ?LoggerInterface $logger = null, object|string|null $channeledAccount = null, object|string|null $account = null, ?string $currency = null): ArrayCollection
+        {
+            return self::convertBreakdownPass($rows, 'keyword', ['keyword_text', 'keyword_match_type', 'keyword_status', 'quality_score'], logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency);
+        }
+
+        public static function shoppingProductMetrics(array $rows, ?LoggerInterface $logger = null, object|string|null $channeledAccount = null, object|string|null $account = null, ?string $currency = null): ArrayCollection
+        {
+            return self::convertBreakdownPass($rows, 'shopping_product', ['product_item_id', 'product_title', 'product_brand', 'product_type_l1', 'product_channel'], logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency);
+        }
+
+        public static function landingPageMetrics(array $rows, ?LoggerInterface $logger = null, object|string|null $channeledAccount = null, object|string|null $account = null, ?string $currency = null): ArrayCollection
+        {
+            return self::convertBreakdownPass($rows, 'landing_page', ['landing_page_url'], logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency);
+        }
+
+        public static function networkMetrics(array $rows, ?LoggerInterface $logger = null, object|string|null $channeledAccount = null, object|string|null $account = null, ?string $currency = null): ArrayCollection
+        {
+            return self::convertBreakdownPass($rows, 'network', ['ad_network_type'], logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency);
+        }
+
+        public static function placementMetrics(array $rows, ?LoggerInterface $logger = null, object|string|null $channeledAccount = null, object|string|null $account = null, ?string $currency = null): ArrayCollection
+        {
+            return self::convertBreakdownPass($rows, 'placement', ['placement', 'placement_display_name', 'placement_type'], logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency);
+        }
+
+        public static function campaignAssetMetrics(array $rows, ?LoggerInterface $logger = null, object|string|null $channeledAccount = null, object|string|null $account = null, ?string $currency = null): ArrayCollection
+        {
+            return self::convertBreakdownPass($rows, 'campaign_asset', ['asset_field_type', 'asset_name', 'asset_type', 'asset_status'], defaultMetrics: ['impressions', 'clicks', 'conversions', 'conversion_value'], logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency);
         }
 
         private static function tagReportPass(array $rows, string $reportPass): array
@@ -975,6 +1095,89 @@
                         $val = (float)$rawShare;
                         if ($val >= 0.0 && $val <= 1.0) {
                             $processed[$targetKey] = $val;
+                        }
+                    }
+                }
+
+                // Normalize new breakdown dimensions (audiences, demographics, keywords, shopping, landing pages, placements, campaign assets)
+                $audienceId = $processed['adGroupCriterion.criterionId'] ?? $processed['ad_group_criterion.criterion_id']
+                    ?? $processed['campaignCriterion.criterionId'] ?? $processed['campaign_criterion.criterion_id'] ?? null;
+                $audienceName = $processed['adGroupCriterion.displayName'] ?? $processed['ad_group_criterion.display_name']
+                    ?? $processed['campaignCriterion.displayName'] ?? $processed['campaign_criterion.display_name']
+                    ?? $processed['adGroupCriterion.userList.userList'] ?? $processed['ad_group_criterion.user_list.user_list']
+                    ?? $processed['adGroupCriterion.userInterest.userInterestCategory'] ?? $processed['ad_group_criterion.user_interest.user_interest_category']
+                    ?? $processed['campaignCriterion.userList.userList'] ?? $processed['campaign_criterion.user_list.user_list']
+                    ?? $processed['campaignCriterion.userInterest.userInterestCategory'] ?? $processed['campaign_criterion.user_interest.user_interest_category']
+                    ?? null;
+                $audienceType = $processed['adGroupCriterion.type'] ?? $processed['ad_group_criterion.type']
+                    ?? $processed['campaignCriterion.type'] ?? $processed['campaign_criterion.type'] ?? null;
+                if ($audienceId !== null && $audienceId !== '') {
+                    $processed['audience_id'] = (string)$audienceId;
+                }
+                if ($audienceName !== null && $audienceName !== '') {
+                    $processed['audience_name'] = (string)$audienceName;
+                } elseif (isset($processed['audience_id'])) {
+                    $processed['audience_name'] = 'Audience #' . $processed['audience_id'];
+                }
+                if ($audienceType !== null && $audienceType !== '') {
+                    $processed['audience_type'] = (string)$audienceType;
+                }
+
+                $ageRange = $processed['adGroupCriterion.ageRange.type'] ?? $processed['ad_group_criterion.age_range.type'] ?? null;
+                if ($ageRange !== null && $ageRange !== '') {
+                    $processed['age_range'] = (string)$ageRange;
+                }
+                $gender = $processed['adGroupCriterion.gender.type'] ?? $processed['ad_group_criterion.gender.type'] ?? null;
+                if ($gender !== null && $gender !== '') {
+                    $processed['gender'] = (string)$gender;
+                }
+                $incomeRange = $processed['adGroupCriterion.incomeRange.type'] ?? $processed['ad_group_criterion.income_range.type'] ?? null;
+                if ($incomeRange !== null && $incomeRange !== '') {
+                    $processed['income_range'] = (string)$incomeRange;
+                }
+                $parentalStatus = $processed['adGroupCriterion.parentalStatus.type'] ?? $processed['ad_group_criterion.parental_status.type'] ?? null;
+                if ($parentalStatus !== null && $parentalStatus !== '') {
+                    $processed['parental_status'] = (string)$parentalStatus;
+                }
+
+                $kwText = $processed['adGroupCriterion.keyword.text'] ?? $processed['ad_group_criterion.keyword.text'] ?? null;
+                if ($kwText !== null && $kwText !== '') {
+                    $processed['keyword_text'] = (string)$kwText;
+                }
+                $kwMatch = $processed['adGroupCriterion.keyword.matchType'] ?? $processed['ad_group_criterion.keyword.match_type'] ?? null;
+                if ($kwMatch !== null && $kwMatch !== '') {
+                    $processed['keyword_match_type'] = (string)$kwMatch;
+                }
+                $kwStatus = $processed['adGroupCriterion.status'] ?? $processed['ad_group_criterion.status'] ?? null;
+                if ($kwStatus !== null && $kwStatus !== '') {
+                    $processed['keyword_status'] = (string)$kwStatus;
+                }
+                $qs = $processed['adGroupCriterion.qualityInfo.qualityScore'] ?? $processed['ad_group_criterion.quality_info.quality_score'] ?? null;
+                if ($qs !== null && $qs !== '') {
+                    $processed['quality_score'] = (string)$qs;
+                }
+
+                foreach ([
+                    'product_item_id' => ['segments.productItemId', 'segments.product_item_id'],
+                    'product_title' => ['segments.productTitle', 'segments.product_title'],
+                    'product_brand' => ['segments.productBrand', 'segments.product_brand'],
+                    'product_type_l1' => ['segments.productTypeL1', 'segments.product_type_l1'],
+                    'product_channel' => ['segments.productChannel', 'segments.product_channel'],
+                    'landing_page_url' => ['landingPageView.unexpandedFinalUrl', 'landing_page_view.unexpanded_final_url'],
+                    'placement_display_name' => ['groupPlacementView.displayName', 'group_placement_view.display_name'],
+                    'placement' => ['groupPlacementView.placement', 'group_placement_view.placement'],
+                    'placement_type' => ['groupPlacementView.placementType', 'group_placement_view.placement_type'],
+                    'asset_field_type' => ['campaignAsset.fieldType', 'campaign_asset.field_type'],
+                    'asset_status' => ['campaignAsset.status', 'campaign_asset.status'],
+                    'asset_name' => ['asset.name'],
+                    'asset_type' => ['asset.type'],
+                ] as $targetKey => $candidates) {
+                    if (!isset($processed[$targetKey])) {
+                        foreach ($candidates as $cand) {
+                            if (isset($processed[$cand]) && $processed[$cand] !== '') {
+                                $processed[$targetKey] = (string)$processed[$cand];
+                                break;
+                            }
                         }
                     }
                 }

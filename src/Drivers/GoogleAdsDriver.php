@@ -352,6 +352,127 @@
                         ],
                     ],
                 ],
+                [
+                    'key'           => 'google_ads_audience',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads Audience Breakdown',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.audience_name', 'dimensions.audience_type'],
+                        'index_hints'      => [['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name']],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_demographics_age',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads Demographics (Age)',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.age_range'],
+                        'index_hints'      => [['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name']],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_demographics_gender',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads Demographics (Gender)',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.gender'],
+                        'index_hints'      => [['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name']],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_demographics_income',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads Demographics (Income)',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.income_range'],
+                        'index_hints'      => [['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name']],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_demographics_parental',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads Demographics (Parental Status)',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.parental_status'],
+                        'index_hints'      => [['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name']],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_keyword',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads Bidded Keywords',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.keyword_text', 'dimensions.keyword_match_type'],
+                        'index_hints'      => [['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name']],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_shopping_product',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads Shopping Products',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.product_item_id', 'dimensions.product_title', 'dimensions.product_brand'],
+                        'index_hints'      => [['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name']],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_landing_page',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads Landing Pages',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.landing_page_url'],
+                        'index_hints'      => [['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name']],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_network',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads Ad Network Breakdown',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.ad_network_type'],
+                        'index_hints'      => [['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name']],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_placement',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads Display/Video Placements',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.placement', 'dimensions.placement_type'],
+                        'index_hints'      => [['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name']],
+                    ],
+                ],
+                [
+                    'key'           => 'google_ads_campaign_asset',
+                    'channel'       => 'google_ads',
+                    'label'         => 'Google Ads Campaign Assets',
+                    'metric_config' => [
+                        'required_fields'  => ['account', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'channel', 'name', 'period'],
+                        'common_filters'   => ['account', 'channeledAccount', 'channeledCampaign', 'name', 'period'],
+                        'groupable_fields' => ['channeledCampaign', 'dimensions.asset_field_type', 'dimensions.asset_name'],
+                        'index_hints'      => [['channel', 'channeledAccount', 'channeledCampaign', 'dimensionSet', 'name']],
+                    ],
+                ],
             ];
         }
 
@@ -1186,6 +1307,105 @@
                                             segments: ['segments.date']
                                         )
                                     )['results'] ?? [],
+                                    'audience' => ($api->getMetricsForLevel(
+                                        customerId: $accountPlatformId,
+                                        level: 'audience',
+                                        startDate: $chunk['start'],
+                                        endDate: $chunk['end'],
+                                        metrics: $requestedMetrics,
+                                        segments: ['segments.date'],
+                                        where: $this->resolveBreakdownScopeWhere('audience', $config)
+                                    ))['results'] ?? [],
+                                    'demographics_age' => ($api->getMetricsForLevel(
+                                        customerId: $accountPlatformId,
+                                        level: 'demographics_age',
+                                        startDate: $chunk['start'],
+                                        endDate: $chunk['end'],
+                                        metrics: $requestedMetrics,
+                                        segments: ['segments.date'],
+                                        where: $this->resolveBreakdownScopeWhere('demographics_age', $config)
+                                    ))['results'] ?? [],
+                                    'demographics_gender' => ($api->getMetricsForLevel(
+                                        customerId: $accountPlatformId,
+                                        level: 'demographics_gender',
+                                        startDate: $chunk['start'],
+                                        endDate: $chunk['end'],
+                                        metrics: $requestedMetrics,
+                                        segments: ['segments.date'],
+                                        where: $this->resolveBreakdownScopeWhere('demographics_gender', $config)
+                                    ))['results'] ?? [],
+                                    'demographics_income' => ($api->getMetricsForLevel(
+                                        customerId: $accountPlatformId,
+                                        level: 'demographics_income',
+                                        startDate: $chunk['start'],
+                                        endDate: $chunk['end'],
+                                        metrics: $requestedMetrics,
+                                        segments: ['segments.date'],
+                                        where: $this->resolveBreakdownScopeWhere('demographics_income', $config)
+                                    ))['results'] ?? [],
+                                    'demographics_parental' => ($api->getMetricsForLevel(
+                                        customerId: $accountPlatformId,
+                                        level: 'demographics_parental',
+                                        startDate: $chunk['start'],
+                                        endDate: $chunk['end'],
+                                        metrics: $requestedMetrics,
+                                        segments: ['segments.date'],
+                                        where: $this->resolveBreakdownScopeWhere('demographics_parental', $config)
+                                    ))['results'] ?? [],
+                                    'keyword' => ($api->getMetricsForLevel(
+                                        customerId: $accountPlatformId,
+                                        level: 'keyword',
+                                        startDate: $chunk['start'],
+                                        endDate: $chunk['end'],
+                                        metrics: $requestedMetrics,
+                                        segments: ['segments.date'],
+                                        where: "campaign.advertising_channel_type != 'PERFORMANCE_MAX'"
+                                    ))['results'] ?? [],
+                                    'shopping_product' => ($api->getMetricsForLevel(
+                                        customerId: $accountPlatformId,
+                                        level: 'shopping_product',
+                                        startDate: $chunk['start'],
+                                        endDate: $chunk['end'],
+                                        metrics: $requestedMetrics,
+                                        segments: ['segments.date'],
+                                        where: $this->resolveBreakdownScopeWhere('shopping_product', $config)
+                                    ))['results'] ?? [],
+                                    'landing_page' => ($api->getMetricsForLevel(
+                                        customerId: $accountPlatformId,
+                                        level: 'landing_page',
+                                        startDate: $chunk['start'],
+                                        endDate: $chunk['end'],
+                                        metrics: $requestedMetrics,
+                                        segments: ['segments.date'],
+                                        where: $this->resolveBreakdownScopeWhere('landing_page', $config)
+                                    ))['results'] ?? [],
+                                    'network' => ($api->getMetricsForLevel(
+                                        customerId: $accountPlatformId,
+                                        level: 'campaign',
+                                        startDate: $chunk['start'],
+                                        endDate: $chunk['end'],
+                                        metrics: $requestedMetrics,
+                                        segments: ['segments.date', 'segments.ad_network_type'],
+                                        where: "campaign.advertising_channel_type != 'PERFORMANCE_MAX'"
+                                    ))['results'] ?? [],
+                                    'placement' => ($api->getMetricsForLevel(
+                                        customerId: $accountPlatformId,
+                                        level: 'placement',
+                                        startDate: $chunk['start'],
+                                        endDate: $chunk['end'],
+                                        metrics: $requestedMetrics,
+                                        segments: ['segments.date'],
+                                        where: "campaign.advertising_channel_type != 'PERFORMANCE_MAX'"
+                                    ))['results'] ?? [],
+                                    'campaign_asset' => ($api->getMetricsForLevel(
+                                        customerId: $accountPlatformId,
+                                        level: 'campaign_asset',
+                                        startDate: $chunk['start'],
+                                        endDate: $chunk['end'],
+                                        metrics: ['metrics.impressions', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value'],
+                                        segments: ['segments.date'],
+                                        where: "campaign.advertising_channel_type != 'PERFORMANCE_MAX'"
+                                    ))['results'] ?? [],
                                     default => [],
                                 };
 
@@ -1287,6 +1507,34 @@
             $toggleConfig = is_array($config['AD_ACCOUNT'] ?? null) ? $config['AD_ACCOUNT'] : [];
             $passes = [];
 
+            // Support two-scope multi-select breakdown configuration (PMax & Non-PMax)
+            $hasScopedConfig = isset($config['pmax_breakdowns']) || isset($config['non_pmax_breakdowns'])
+                || isset($toggleConfig['pmax_breakdowns']) || isset($toggleConfig['non_pmax_breakdowns']);
+
+            if ($hasScopedConfig) {
+                $pmaxEnabled = filter_var($toggleConfig['pmax_enabled'] ?? $config['pmax_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN);
+                $nonPmaxEnabled = filter_var($toggleConfig['non_pmax_enabled'] ?? $config['non_pmax_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN);
+
+                $pmaxList = $pmaxEnabled ? (array)($toggleConfig['pmax_breakdowns'] ?? $config['pmax_breakdowns'] ?? []) : [];
+                $nonPmaxList = $nonPmaxEnabled ? (array)($toggleConfig['non_pmax_breakdowns'] ?? $config['non_pmax_breakdowns'] ?? []) : [];
+
+                $selected = array_values(array_unique(array_merge($pmaxList, $nonPmaxList)));
+                $validPasses = [
+                    'pmax_network', 'pmax_placement', 'pmax_search_insight', 'pmax_asset',
+                    'hourly', 'conversion_action', 'geographic',
+                    'audience', 'demographics_age', 'demographics_gender', 'demographics_income', 'demographics_parental',
+                    'keyword', 'shopping_product', 'landing_page', 'network', 'placement', 'campaign_asset',
+                ];
+
+                foreach ($selected as $key) {
+                    if (in_array($key, $validPasses, true)) {
+                        $passes[] = $key;
+                    }
+                }
+
+                return array_values(array_unique($passes));
+            }
+
             if (!empty($toggleConfig['pmax_network_metrics']) || !empty($config['sync_pmax_network_metrics'])) {
                 $passes[] = 'pmax_network';
             }
@@ -1315,7 +1563,51 @@
                 $passes[] = 'pmax_asset';
             }
 
-            return $passes;
+            foreach ([
+                'audience' => 'audience_metrics',
+                'demographics_age' => 'demographics_age_metrics',
+                'demographics_gender' => 'demographics_gender_metrics',
+                'demographics_income' => 'demographics_income_metrics',
+                'demographics_parental' => 'demographics_parental_metrics',
+                'keyword' => 'keyword_metrics',
+                'shopping_product' => 'shopping_product_metrics',
+                'landing_page' => 'landing_page_metrics',
+                'network' => 'network_metrics',
+                'placement' => 'placement_metrics',
+                'campaign_asset' => 'campaign_asset_metrics',
+            ] as $passKey => $toggleKey) {
+                if (!empty($toggleConfig[$toggleKey]) || !empty($config['sync_' . $toggleKey])) {
+                    $passes[] = $passKey;
+                }
+            }
+
+            return array_values(array_unique($passes));
+        }
+
+        private function resolveBreakdownScopeWhere(string $passKey, array $config): string
+        {
+            $toggleConfig = is_array($config['AD_ACCOUNT'] ?? null) ? $config['AD_ACCOUNT'] : [];
+            $hasScopedConfig = isset($config['pmax_breakdowns']) || isset($config['non_pmax_breakdowns'])
+                || isset($toggleConfig['pmax_breakdowns']) || isset($toggleConfig['non_pmax_breakdowns']);
+
+            if (!$hasScopedConfig) {
+                return '';
+            }
+
+            $pmaxEnabled = filter_var($toggleConfig['pmax_enabled'] ?? $config['pmax_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN);
+            $nonPmaxEnabled = filter_var($toggleConfig['non_pmax_enabled'] ?? $config['non_pmax_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN);
+
+            $inPmax = $pmaxEnabled && in_array($passKey, (array)($toggleConfig['pmax_breakdowns'] ?? $config['pmax_breakdowns'] ?? []), true);
+            $inNonPmax = $nonPmaxEnabled && in_array($passKey, (array)($toggleConfig['non_pmax_breakdowns'] ?? $config['non_pmax_breakdowns'] ?? []), true);
+
+            if ($inPmax && !$inNonPmax) {
+                return "campaign.advertising_channel_type = 'PERFORMANCE_MAX'";
+            }
+            if ($inNonPmax && !$inPmax) {
+                return "campaign.advertising_channel_type != 'PERFORMANCE_MAX'";
+            }
+
+            return '';
         }
 
         /**
