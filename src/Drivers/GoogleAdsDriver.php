@@ -717,6 +717,22 @@
                 }
             }
 
+            // Map two-scope breakdown configuration (PMax & Non-PMax)
+            foreach (['pmax_enabled', 'non_pmax_enabled'] as $scopeFlag) {
+                if (array_key_exists($scopeFlag, $featureToggles)) {
+                    $chanCfg['AD_ACCOUNT'][$scopeFlag] = filter_var($featureToggles[$scopeFlag], FILTER_VALIDATE_BOOLEAN);
+                } elseif (array_key_exists($scopeFlag, $newData)) {
+                    $chanCfg['AD_ACCOUNT'][$scopeFlag] = filter_var($newData[$scopeFlag], FILTER_VALIDATE_BOOLEAN);
+                }
+            }
+            foreach (['pmax_breakdowns', 'non_pmax_breakdowns'] as $scopeList) {
+                if (array_key_exists($scopeList, $featureToggles) && is_array($featureToggles[$scopeList])) {
+                    $chanCfg['AD_ACCOUNT'][$scopeList] = array_values(array_unique(array_map('strval', $featureToggles[$scopeList])));
+                } elseif (array_key_exists($scopeList, $newData) && is_array($newData[$scopeList])) {
+                    $chanCfg['AD_ACCOUNT'][$scopeList] = array_values(array_unique(array_map('strval', $newData[$scopeList])));
+                }
+            }
+
             $newAccountsList = [];
             foreach ($selectedAssets as $pData) {
                 $item = [
