@@ -120,16 +120,16 @@
         },
         {
             "name": "anibalealvarezs/google-api",
-            "version": "v1.1.5",
+            "version": "v1.1.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/anibalealvarezs/google-api.git",
-                "reference": "86652bce41e89ea2197d5912871b5fd074ac9e76"
+                "reference": "1335f15d0363321dccdf6cea1ac7bca6d09e14b3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/anibalealvarezs/google-api/zipball/86652bce41e89ea2197d5912871b5fd074ac9e76",
-                "reference": "86652bce41e89ea2197d5912871b5fd074ac9e76",
+                "url": "https://api.github.com/repos/anibalealvarezs/google-api/zipball/1335f15d0363321dccdf6cea1ac7bca6d09e14b3",
+                "reference": "1335f15d0363321dccdf6cea1ac7bca6d09e14b3",
                 "shasum": ""
             },
             "require": {
@@ -177,9 +177,9 @@
             ],
             "support": {
                 "issues": "https://github.com/anibalealvarezs/google-api/issues",
-                "source": "https://github.com/anibalealvarezs/google-api/tree/v1.1.5"
+                "source": "https://github.com/anibalealvarezs/google-api/tree/v1.1.6"
             },
-            "time": "2026-12-15T16:25:14+00:00"
+            "time": "2026-12-15T21:45:20+00:00"
         },
         {
             "name": "anibalealvarezs/oauth-v1",
