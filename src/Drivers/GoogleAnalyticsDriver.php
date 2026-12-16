@@ -61,11 +61,9 @@
         public static function getFunnelStageSignals(): array
         {
             return [
-                FunnelStage::TOFU->value => [
-                    'metrics' => ['new_users', 'active_users'],
-                ],
                 FunnelStage::MOFU->value => [
-                    'metrics' => ['sessions', 'engaged_sessions', 'screen_page_views'],
+                    'metrics' => ['engaged_sessions', 'sessions', 'screen_page_views'],
+                    'primary_metric' => 'engaged_sessions',
                     'key_event_categories' => ['engagement', 'activation'],
                 ],
                 FunnelStage::BOFU->value => [
