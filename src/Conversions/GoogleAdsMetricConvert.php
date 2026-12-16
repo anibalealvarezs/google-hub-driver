@@ -760,6 +760,7 @@
             object|string|null $account = null,
             ?string            $currency = null,
             array              $extraRowKeyFields = [],
+            array              $extraRowEntityFields = [],
         ): ArrayCollection {
             $metricsList = !empty($metricsToProcess) ? $metricsToProcess : ($customFields ? explode(',', $customFields) : $defaultMetrics);
 
@@ -792,9 +793,9 @@
                     'sourceCurrency'     => $currency,
                 ]),
                 'row_key_fields'       => $rowKeyFields,
-                'row_entity_fields'    => [
+                'row_entity_fields'    => array_merge([
                     'campaign.id' => 'channeledCampaign',
-                ],
+                ], $extraRowEntityFields),
                 'fallback_platform_id' => $channeledCampaignId,
             ], $logger);
         }
@@ -826,7 +827,17 @@
 
         public static function keywordMetrics(array $rows, ?LoggerInterface $logger = null, object|string|null $channeledAccount = null, object|string|null $account = null, ?string $currency = null): ArrayCollection
         {
-            return self::convertBreakdownPass($rows, 'keyword', ['keyword_text', 'keyword_match_type', 'keyword_status', 'quality_score'], logger: $logger, channeledAccount: $channeledAccount, account: $account, currency: $currency);
+            return self::convertBreakdownPass(
+                $rows,
+                'keyword',
+                ['keyword_text', 'keyword_match_type', 'keyword_status', 'quality_score'],
+                logger: $logger,
+                channeledAccount: $channeledAccount,
+                account: $account,
+                currency: $currency,
+                extraRowKeyFields: ['keyword_text' => ['query']],
+                extraRowEntityFields: ['keyword_text' => 'query'],
+            );
         }
 
         public static function shoppingProductMetrics(array $rows, ?LoggerInterface $logger = null, object|string|null $channeledAccount = null, object|string|null $account = null, ?string $currency = null): ArrayCollection
