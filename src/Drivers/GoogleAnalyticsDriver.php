@@ -989,6 +989,8 @@
                 'reach'       => ['activeUsers', 'reach'],
                 'impressions' => ['screenPageViews', 'impressions'],
                 'sessions'    => ['sessions'],
+                'engaged_sessions' => ['engagedSessions', 'engaged_sessions', 'sessions'],
+                'active_users' => ['activeUsers', 'active_users'],
                 'new_users'   => ['newUsers'],
                 'spend'       => [], // Explicitly unsupported; revenue must never resolve as cost.
                 'revenue'     => ['totalRevenue', 'revenue'],
