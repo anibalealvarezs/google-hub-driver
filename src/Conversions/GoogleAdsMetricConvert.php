@@ -1099,6 +1099,23 @@
                     }
                 }
 
+                // Normalize camelCase REST API entity IDs to snake_case expected by row_key_fields / platform_id_field
+                foreach ([
+                    'ad_group.id' => ['adGroup.id'],
+                    'ad_group.name' => ['adGroup.name'],
+                    'ad_group_ad.ad.id' => ['adGroupAd.ad.id'],
+                    'ad_group_ad.ad.name' => ['adGroupAd.ad.name'],
+                ] as $snakeKey => $camelCandidates) {
+                    if (!isset($processed[$snakeKey])) {
+                        foreach ($camelCandidates as $camelKey) {
+                            if (isset($processed[$camelKey]) && $processed[$camelKey] !== '') {
+                                $processed[$snakeKey] = (string)$processed[$camelKey];
+                                break;
+                            }
+                        }
+                    }
+                }
+
                 // Normalize new breakdown dimensions (audiences, demographics, keywords, shopping, landing pages, placements, campaign assets)
                 $audienceId = $processed['adGroupCriterion.criterionId'] ?? $processed['ad_group_criterion.criterion_id']
                     ?? $processed['campaignCriterion.criterionId'] ?? $processed['campaign_criterion.criterion_id'] ?? null;
