@@ -25,8 +25,7 @@ final class GoogleFunnelCapabilitiesTest extends TestCase
         $this->assertSame(['informational'], $signals[FunnelStage::TOFU->value]['query_intent_map']);
         $this->assertTrue($signals[FunnelStage::TOFU->value]['exclude_negative']);
         $this->assertContains('commercial', $signals[FunnelStage::MOFU->value]['query_intent_map']);
-        $this->assertSame(['transactional'], $signals[FunnelStage::BOFU->value]['query_intent_map']);
-        $this->assertTrue($signals[FunnelStage::BOFU->value]['exclude_negative']);
+        $this->assertArrayNotHasKey(FunnelStage::BOFU->value, $signals);
     }
 
     public function testGoogleAdsFunnelCapabilities(): void

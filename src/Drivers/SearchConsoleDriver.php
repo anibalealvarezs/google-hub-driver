@@ -90,14 +90,8 @@
                 ],
                 FunnelStage::MOFU->value => [
                     'metrics' => ['clicks', 'impressions'],
-                    'query_intent_map' => ['commercial', 'navigational'],
+                    'query_intent_map' => ['commercial', 'navigational', 'transactional'],
                     'exclude_negative' => true,
-                ],
-                FunnelStage::BOFU->value => [
-                    'metrics' => ['clicks'],
-                    'query_intent_map' => ['transactional'],
-                    'exclude_negative' => true,
-                    'attribution_type' => 'intent_inferred',
                 ],
             ];
         }
