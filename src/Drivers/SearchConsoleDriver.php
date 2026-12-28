@@ -62,8 +62,29 @@
         private static array $allDimensions = ['date', 'query', 'country', 'page', 'device', 'searchAppearance'];
         private static array $optionalDimensions = ['query', 'country', 'device', 'searchAppearance'];
 
-        public const SEARCH_TYPES = ['web', 'image', 'video', 'news', 'discover', 'googleNews'];
+        public const SEARCH_TYPES = ['web', 'webMultimodal', 'image', 'video', 'news', 'discover', 'googleNews'];
         public const DEFAULT_SEARCH_TYPES = ['web'];
+        public const SEARCH_SCOPES = ['overall', 'generative_ai'];
+        public const DEFAULT_SEARCH_SCOPES = ['overall', 'generative_ai'];
+        public const GENERATIVE_AI_SUPPORTED_TYPES = ['web', 'webMultimodal', 'discover'];
+        public const GENERATIVE_AI_START_DATE = '2026-05-18';
+
+        public static function normalizeSearchScope(string $scope): string
+        {
+            return match ($scope) {
+                'overall' => 'overall',
+                'generative_ai', 'generativeAi' => 'generative_ai',
+                default => throw new \InvalidArgumentException('Unsupported GSC search scope: ' . $scope),
+            };
+        }
+
+        public static function apiScopeValue(string $scope): ?string
+        {
+            return match (self::normalizeSearchScope($scope)) {
+                'generative_ai' => 'generativeAi',
+                default => null,
+            };
+        }
 
         /**
          * Determine if this driver produces search query/keyword data eligible for classification.
@@ -166,10 +187,18 @@
                         'default_filters'    => [
                             'dimensions.searchAppearance' => 'standard',
                             'dimensions.search_type' => 'web',
+                            'dimensions.search_scope' => 'overall',
                         ],
                         'group_patterns'     => [
                             ['dimensions.search_type'],
                             ['dimensions.search_type', 'daily'],
+                            ['dimensions.search_scope'],
+                            ['dimensions.search_scope', 'daily'],
+                            ['dimensions.search_type', 'dimensions.search_scope'],
+                            ['dimensions.search_type', 'dimensions.search_scope', 'daily'],
+                            ['dimensions.search_scope', 'dimensions.page'],
+                            ['dimensions.search_scope', 'dimensions.country'],
+                            ['dimensions.search_scope', 'dimensions.device'],
                             ['dimensions.country'],
                             ['dimensions.device'],
                             ['dimensions.country', 'dimensions.device'],
@@ -190,6 +219,7 @@
                         ],
                         'filter_contract'    => [
                             'dimensions.search_type'      => ['eq', 'neq', 'in'],
+                            'dimensions.search_scope'     => ['eq', 'neq', 'in'],
                             'channel'                     => ['eq'],
                             'dimensions.country'          => ['eq', 'neq', 'in'],
                             'dimensions.device'           => ['eq', 'neq', 'in'],
@@ -217,6 +247,7 @@
                         'default_filters'    => [
                             'dimensions.searchAppearance' => ['operator' => 'neq', 'value' => 'standard'],
                             'dimensions.search_type' => 'web',
+                            'dimensions.search_scope' => 'overall',
                         ],
                         'group_patterns'     => [
                             ['dimensions.searchAppearance'],
@@ -228,6 +259,7 @@
                             'channel'                     => ['eq'],
                             'dimensions.searchAppearance' => ['eq', 'neq', 'in'],
                             'dimensions.search_type'      => ['eq', 'neq', 'in'],
+                            'dimensions.search_scope'     => ['eq', 'neq', 'in'],
                             'dimensions.country'          => ['eq', 'neq', 'in'],
                             'dimensions.device'           => ['eq', 'neq', 'in'],
                         ],
@@ -243,10 +275,14 @@
                     key: 'gsc_page_flow',
                     label: 'GSC Page Flow',
                     overrides: [
-                        'default_filters' => ['dimensions.search_type' => 'web'],
+                        'default_filters' => [
+                            'dimensions.search_type' => 'web',
+                            'dimensions.search_scope' => 'overall',
+                        ],
                         'filter_contract'    => [
                             'channel'                     => ['='],
                             'dimensions.search_type'      => ['eq', 'neq', 'in'],
+                            'dimensions.search_scope'     => ['eq', 'neq', 'in'],
                             'page'                        => ['=', 'in'],
                             'dimensions.searchAppearance' => ['=', 'in'],
                             'metricDate'                  => ['between', '>=', '<='],
@@ -426,6 +462,14 @@
                 $chanCfg['search_types'] = array_values(array_unique($newData['search_types']));
             }
 
+            if (array_key_exists('search_scopes', $newData)) {
+                if (!is_array($newData['search_scopes']) || !$newData['search_scopes']) {
+                    throw new \InvalidArgumentException('search_scopes must be a non-empty list of supported GSC scopes.');
+                }
+                $normalizedScopes = array_map([self::class, 'normalizeSearchScope'], $newData['search_scopes']);
+                $chanCfg['search_scopes'] = array_values(array_unique($normalizedScopes));
+            }
+
             if ($historyRange) {
                 $chanCfg['cache_history_range'] = $historyRange;
             }
@@ -586,6 +630,11 @@
                 if (!is_array($searchTypes) || !$searchTypes || array_diff($searchTypes, self::SEARCH_TYPES)) {
                     throw new \InvalidArgumentException('search_types must be a non-empty list of supported GSC types.');
                 }
+                $searchScopes = $config['search_scopes'] ?? $chanCfg['search_scopes'] ?? self::DEFAULT_SEARCH_SCOPES;
+                if (!is_array($searchScopes) || !$searchScopes) {
+                    throw new \InvalidArgumentException('search_scopes must be a non-empty list of supported GSC scopes.');
+                }
+                $searchScopes = array_values(array_unique(array_map([self::class, 'normalizeSearchScope'], $searchScopes)));
 
                 // 1. Batch Resolve Identities via Oracle
                 $pageMap = [];
@@ -713,7 +762,8 @@
                                 rowLimit: $rowLimit,
                                 calculateSynthetics: $calculateSynthetics,
                                 shouldContinue: $shouldContinue,
-                                searchTypes: array_values(array_unique($searchTypes))
+                                searchTypes: array_values(array_unique($searchTypes)),
+                                searchScopes: $searchScopes
                             );
 
                             if (empty($rows)) {
@@ -792,7 +842,8 @@
             int       $rowLimit = 25000,
             bool      $calculateSynthetics = true,
             ?callable $shouldContinue = null,
-            array     $searchTypes = self::DEFAULT_SEARCH_TYPES
+            array     $searchTypes = self::DEFAULT_SEARCH_TYPES,
+            array     $searchScopes = ['overall']
         ): array
         {
             $finalRows = [];
@@ -807,9 +858,11 @@
                 $this->logger?->info(">>> Fetching GSC Data for Date: $dayStr");
 
                 foreach ($searchTypes as $searchType) {
-                    if ($shouldContinue && !$shouldContinue()) throw new Exception('Sync aborted by the orchestrator.');
-                    $dayRows = $this->fetchGSCDailyData($api, $siteUrl, $dayStr, $rowLimit, $calculateSynthetics, $searchType, $shouldContinue);
-                    $finalRows = array_merge($finalRows, $dayRows);
+                    foreach ($searchScopes as $searchScope) {
+                        if ($shouldContinue && !$shouldContinue()) throw new Exception('Sync aborted by the orchestrator.');
+                        $dayRows = $this->fetchGSCDailyData($api, $siteUrl, $dayStr, $rowLimit, $calculateSynthetics, $searchType, $shouldContinue, $searchScope);
+                        $finalRows = array_merge($finalRows, $dayRows);
+                    }
                 }
 
                 $current->addDay();
@@ -828,10 +881,84 @@
             int    $rowLimit = 25000,
             bool   $calculateSynthetics = true,
             string $searchType = 'web',
-            ?callable $shouldContinue = null
+            ?callable $shouldContinue = null,
+            string $searchScope = 'overall'
         ): array
         {
             if (!in_array($searchType, self::SEARCH_TYPES, true)) throw new \InvalidArgumentException('Unsupported GSC search type.');
+            $searchScope = self::normalizeSearchScope($searchScope);
+            $apiScope = self::apiScopeValue($searchScope);
+
+            if ($searchScope === 'generative_ai') {
+                if ($date < self::GENERATIVE_AI_START_DATE || !in_array($searchType, self::GENERATIVE_AI_SUPPORTED_TYPES, true)) {
+                    return [];
+                }
+                if ($searchType === 'discover') {
+                    $rows = $this->fetchWithRetry($api, $siteUrl, $date, $date, ['date', 'page', 'country'], $rowLimit, $searchType, $shouldContinue, $apiScope);
+                    return array_map(static function (array $row) use ($date, $searchType, $siteUrl): array {
+                        return [
+                            'date' => $row['keys'][0] ?? $date,
+                            'page' => $row['keys'][1] ?? $siteUrl,
+                            'country' => strtoupper($row['keys'][2] ?? Helpers::$defaultValues['country']),
+                            'search_type' => $searchType, 'search_scope' => 'generative_ai', 'searchAppearance' => 'standard',
+                            'clicks' => $row['clicks'], 'impressions' => $row['impressions'],
+                            'ctr' => $row['ctr'], 'synthetic' => false,
+                        ];
+                    }, $rows);
+                }
+
+                // Generative AI scope for web / webMultimodal supports [date, country, page, device] only (no query, no position, no searchAppearance).
+                $baseDimensions = ['country', 'page', 'device'];
+                $reconcileDimensions = ['date', 'country', 'page', 'device'];
+                $subsetsToFetch = [[]];
+                if ($calculateSynthetics) {
+                    $numDims = count($baseDimensions);
+                    for ($i = 1; $i < (1 << $numDims); $i++) {
+                        $subset = [];
+                        for ($j = 0; $j < $numDims; $j++) {
+                            if ($i & (1 << $j)) {
+                                $subset[] = $baseDimensions[$j];
+                            }
+                        }
+                        $subsetsToFetch[] = $subset;
+                    }
+                } else {
+                    $subsetsToFetch = [$baseDimensions];
+                }
+
+                $dayRows = [];
+                foreach ($subsetsToFetch as $dimSubset) {
+                    $actualDims = array_merge(['date'], $dimSubset);
+                    $rows = $this->fetchWithRetry($api, $siteUrl, $date, $date, $actualDims, $rowLimit, $searchType, $shouldContinue, $apiScope);
+                    if ($calculateSynthetics && !$dimSubset && !$rows) return [];
+                    foreach ($rows as $row) {
+                        $dayRows[] = array_merge($row, ['subset' => $actualDims]);
+                    }
+                }
+
+                if (empty($dayRows)) return [];
+
+                Helpers::$defaultValues['page'] = $siteUrl;
+                $reconciledRows = Helpers::getFinalRecords(
+                    $dayRows,
+                    [],
+                    $calculateSynthetics ? ['country'] : [],
+                    $reconcileDimensions,
+                    0.001,
+                    200,
+                    $this->logger
+                );
+
+                return array_map(static function (array $row) use ($searchType): array {
+                    unset($row['position'], $row['query']);
+                    $row['searchAppearance'] = 'standard';
+                    $row['search_type'] = $searchType;
+                    $row['search_scope'] = 'generative_ai';
+
+                    return $row;
+                }, $reconciledRows);
+            }
+
             if (in_array($searchType, ['discover', 'googleNews'], true)) {
                 // These feeds have neither search queries nor ranking positions.
                 $rows = $this->fetchWithRetry($api, $siteUrl, $date, $date, ['date', 'page', 'country'], $rowLimit, $searchType, $shouldContinue);
@@ -840,7 +967,7 @@
                         'date' => $row['keys'][0] ?? $date,
                         'page' => $row['keys'][1] ?? $siteUrl,
                         'country' => strtoupper($row['keys'][2] ?? Helpers::$defaultValues['country']),
-                        'search_type' => $searchType, 'searchAppearance' => 'standard',
+                        'search_type' => $searchType, 'search_scope' => 'overall', 'searchAppearance' => 'standard',
                         'clicks' => $row['clicks'], 'impressions' => $row['impressions'],
                         'ctr' => $row['ctr'], 'synthetic' => false,
                     ];
@@ -900,6 +1027,7 @@
             $finalDayRows = array_map(function ($row) use ($searchType) {
                 $row['searchAppearance'] = 'standard';
                 $row['search_type'] = $searchType;
+                $row['search_scope'] = 'overall';
 
                 return $row;
             }, $reconciledRows);
@@ -915,6 +1043,7 @@
                     'page'             => Helpers::$defaultValues['page'] ?? $siteUrl,
                     'searchAppearance' => $row['keys'][0] ?? 'standard',
                     'search_type'      => $searchType,
+                    'search_scope'     => 'overall',
                     'clicks'           => $row['clicks'],
                     'impressions'      => $row['impressions'],
                     'ctr'              => $row['ctr'],
@@ -929,21 +1058,33 @@
         /**
          * @throws GuzzleException
          */
-        private function fetchWithRetry(SearchConsoleApi $api, string $siteUrl, string $startDate, string $endDate, array $dimensions, int $rowLimit, string $searchType = 'web', ?callable $shouldContinue = null): array
+        private function fetchWithRetry(SearchConsoleApi $api, string $siteUrl, string $startDate, string $endDate, array $dimensions, int $rowLimit, string $searchType = 'web', ?callable $shouldContinue = null, ?string $scope = null): array
         {
             $maxRetries = 3;
             $retryCount = 0;
             while ($retryCount < $maxRetries) {
                 if ($shouldContinue && !$shouldContinue()) throw new Exception('Sync aborted by the orchestrator.');
                 try {
-                    $response = $api->getAllSearchQueryResults(
-                        siteUrl: $siteUrl,
-                        startDate: $startDate,
-                        endDate: $endDate,
-                        rowLimit: $rowLimit,
-                        dimensions: $dimensions,
-                        type: $searchType
-                    );
+                    if ($scope !== null) {
+                        $response = $api->getAllSearchQueryResults(
+                            siteUrl: $siteUrl,
+                            startDate: $startDate,
+                            endDate: $endDate,
+                            rowLimit: $rowLimit,
+                            dimensions: $dimensions,
+                            type: $searchType,
+                            scope: $scope
+                        );
+                    } else {
+                        $response = $api->getAllSearchQueryResults(
+                            siteUrl: $siteUrl,
+                            startDate: $startDate,
+                            endDate: $endDate,
+                            rowLimit: $rowLimit,
+                            dimensions: $dimensions,
+                            type: $searchType
+                        );
+                    }
 
                     return $response['rows'] ?? [];
                 } catch (Exception $e) {
@@ -983,6 +1124,7 @@
                     'cache_aggregations'   => true,
                     'calculate_synthetics' => true,
                     'search_types'         => self::DEFAULT_SEARCH_TYPES,
+                    'search_scopes'        => self::DEFAULT_SEARCH_SCOPES,
                     'cron_recent_hour'     => 5,
                     'cron_recent_minute'   => 0,
                 ],

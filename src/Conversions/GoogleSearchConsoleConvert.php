@@ -57,6 +57,15 @@
                 if (!in_array($row['search_type'], SearchConsoleDriver::SEARCH_TYPES, true)) {
                     throw new \InvalidArgumentException('Unsupported GSC search type.');
                 }
+                $row['search_scope'] = SearchConsoleDriver::normalizeSearchScope((string)($row['search_scope'] ?? 'overall'));
+                if ($row['search_scope'] === 'generative_ai') {
+                    unset($row['position'], $row['query']);
+                    if ($row['search_type'] === 'discover') {
+                        unset($row['device']);
+                    }
+                    $row['country'] = $row['country'] ?? Country::UNK->value;
+                    continue;
+                }
                 if (in_array($row['search_type'], ['discover', 'googleNews'], true)) {
                     unset($row['position'], $row['query'], $row['device']);
                     $row['country'] = $row['country'] ?? Country::UNK->value;
@@ -85,7 +94,7 @@
                     GoogleFeature::CTR->value         => GoogleFeature::CTR->value,
                     GoogleFeature::POSITION->value    => GoogleFeature::POSITION->value,
                 ],
-                'dimensions'           => ['page', 'searchAppearance', 'search_type'],
+                'dimensions'           => ['page', 'searchAppearance', 'search_type', 'search_scope'],
                 'metadata_fields'      => ['synthetic'],
                 'context'              => UniversalMetricConverter::getUniversalContext([
                     'account'                    => $account,
